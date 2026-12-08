@@ -856,8 +856,8 @@
             const statusEl = document.getElementById('statusDataTersimpan');
             const btn = document.getElementById('btnMuatDataTersimpan');
 
-            if (!adminPin) {
-                showToast("Sila masukkan Kunci Pentadbiran (Admin Master PIN) dahulu.", "error");
+            if (!adminPin && !(localStorage.getItem("pd_admin_aktif") === "1" && localStorage.getItem("pd_admin_token"))) {
+                showToast("Sila log masuk Admin atau masukkan Kunci Pentadbiran dahulu.", "error");
                 return;
             }
 
@@ -934,7 +934,8 @@
         document.getElementById('formChecklistPD').addEventListener('submit', async (e) => {
             e.preventDefault();
             const adminPin = document.getElementById('pinInputAdminPD').value.trim();
-            if (!adminPin) return showToast("Sila masukkan Kunci Pentadbiran (Admin Master PIN)!", "error");
+            const adaTokenAdmin = localStorage.getItem("pd_admin_aktif") === "1" && !!localStorage.getItem("pd_admin_token");
+            if (!adminPin && !adaTokenAdmin) return showToast("Sila log masuk Admin atau masukkan Kunci Pentadbiran!", "error");
 
             const listSoalan = (fasaAktif === 1) ? soalanFasa1 : soalanFasa2;
             let itemBelumDitanda = [];
@@ -972,6 +973,7 @@
                 fasa: fasaAktif,
                 kodKursus: kodSemasa,
                 tokenSesi: localStorage.getItem("pd_admin_token") || "",
+                adminPin: adminPin,
                 senaraiSemak: senaraiSemakData,
                 kekuatan: document.getElementById('kekuatanPDVal').value.trim(),
                 kelemahan: document.getElementById('kelemahanPDVal').value.trim(),
@@ -1019,6 +1021,11 @@
             document.getElementById('reportModal').classList.add('active');
             document.body.style.overflow = 'hidden';
 
+            // Admin log masuk: terus buka laporan tanpa minta PIN
+            if (localStorage.getItem("pd_admin_aktif") === "1" && localStorage.getItem("pd_admin_token")) {
+                mintaAksesLaporan();
+                return;
+            }
             setTimeout(() => document.getElementById('inputSemakPIN').focus(), 100);
         }
 
@@ -1030,19 +1037,20 @@
         async function mintaAksesLaporan() {
             // Akses dua lapis: pensyarah guna PIN Kursus; pentadbir boleh (pilihan) masukkan
             // Kunci Pentadbiran untuk akses terus tanpa PIN kursus.
-            const adminPinLaporan = prompt("🔐 Akses Laporan PD SULIT\n\nPensyarah: tekan OK dan masukkan PIN Kursus anda.\nPentadbir PD: masukkan Kunci Pentadbiran di sini untuk akses terus.");
-            window._adminPinLaporan = (adminPinLaporan || "").trim();
+            // Admin yang sudah log masuk -> token sesi dihantar, TIDAK perlu PIN.
+            // Pensyarah -> taip PIN Kursus (Kunci Rahsia semasa muat naik) dalam kotak modal.
+            const tokenSesi = (localStorage.getItem("pd_admin_aktif") === "1") ? (localStorage.getItem("pd_admin_token") || "") : "";
             const kod = document.getElementById('kodKursusSemasa').value;
-            const pin = document.getElementById('inputSemakPIN').value;
+            const pin = document.getElementById('inputSemakPIN').value.trim();
             const btn = document.getElementById('btnSemakPIN');
 
-            if (!pin) return showToast("Sila masukkan Kunci Rahsia.", "error");
+            if (!pin && !tokenSesi) return showToast("Sila masukkan PIN Kursus (Kunci Rahsia semasa muat naik).", "error");
 
             btn.innerText = "Mengesahkan...";
             btn.disabled = true;
 
             try {
-                const payload = { action: "bacaLaporan", fasa: fasaAktif, kodKursus: kod, kunciRahsia: pin, adminPin: window._adminPinLaporan || "" };
+                const payload = { action: "bacaLaporan", fasa: fasaAktif, kodKursus: kod, kunciRahsia: pin, tokenSesi: tokenSesi };
                 const response = await fetch(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
                 const result = await response.json();
 
@@ -1353,7 +1361,11 @@
             }
 
             dataArray.forEach(row => {
-                const isDisahkan = row.status === "Disahkan PD" || row.status === "Selesai Disemak";
+                // Status dalam Sheet (Lajur L Fasa 1 / Lajur N Fasa 2) yang membuka laporan kepada pensyarah:
+                // "Disahkan PD" atau "Selesai Disemak" (tidak peka huruf besar/kecil & ruang).
+                const statusNorm = String(row.status || "").trim().toLowerCase();
+                const isDisahkan = statusNorm === "disahkan pd" || statusNorm === "selesai disemak";
+                const isAdminAktif = localStorage.getItem("pd_admin_aktif") === "1";
 
                 let badgeClass = "badge-warning";
                 let statusTextText = row.status;
@@ -1366,7 +1378,10 @@
                 } else {
                     badgeClass = "badge-info";
                     statusTextText = "🔵 Menunggu Pengesahan PD";
-                    butangLaporanHTML = `<span class="pending-text" style="font-size:0.82rem; margin-right:8px; display:inline-block; color:var(--text-secondary); font-style:italic;">(Laporan Belum Boleh Dibuka - Menunggu Pengesahan PD)</span>`;
+                    // Admin boleh pratonton laporan AI sebelum mengesahkan
+                    butangLaporanHTML = (isAdminAktif && row.adaLaporan)
+                        ? `<button class="btn-action" style="background: rgba(37, 99, 235, 0.1); color: #2563eb; border-color: #2563eb;" onclick="bukaPromptKeselamatan('${row.kodKursus}')">👁️ Pratonton Laporan AI (Admin)</button>`
+                        : `<span class="pending-text" style="font-size:0.82rem; margin-right:8px; display:inline-block; color:var(--text-secondary); font-style:italic;">(Laporan Belum Boleh Dibuka - Menunggu Pengesahan PD)</span>`;
                 }
 
                 const butangTandaHTML = (fasaAktif === 1)
