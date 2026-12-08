@@ -400,7 +400,7 @@
                         <div class="form-group"><label>Nama Kursus:</label><input type="text" id="namaKursus1" required placeholder="Cth: Kesusasteraan Melayu"></div>
                         <div class="form-group" style="background: var(--warning-bg); padding: 15px; border-radius: 8px; border: 1px solid var(--warning-text); margin-top: 1rem;">
                             <label style="color: var(--warning-text);">🔐 Kunci Rahsia (PIN / ID Staf):</label>
-                            <input type="password" id="pin1" required placeholder="Cth: 123456" style="border-color: var(--warning-text);">
+                            <input type="password" id="pin1" autocomplete="new-password" required placeholder="Cth: 123456" style="border-color: var(--warning-text);">
                             <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 5px;">* PIN ini diperlukan untuk membaca Laporan PD SULIT dan menanda dokumen.</p>
                         </div>
                     </div>
@@ -436,7 +436,7 @@
                         <div class="form-group"><label>Tarikh Akhir Verifikasi PD:</label><input type="date" id="tarikhAkhir2" required></div>
                         <div class="form-group" style="background: var(--warning-bg); padding: 15px; border-radius: 8px; border: 1px solid var(--warning-text);">
                             <label style="color: var(--warning-text);">🔐 Kunci Rahsia (PIN / ID Staf):</label>
-                            <input type="password" id="pin2" required placeholder="Cth: 123456" style="border-color: var(--warning-text);">
+                            <input type="password" id="pin2" autocomplete="new-password" required placeholder="Cth: 123456" style="border-color: var(--warning-text);">
                         </div>
                     </div>
                     <div class="form-column">
@@ -459,7 +459,7 @@
         <p style="text-align: center; color: var(--text-secondary); margin-bottom: 2rem;">Laporan PD diklasifikasikan sebagai <strong>SULIT</strong>.</p>
 
         <div class="controls">
-            <input type="text" id="searchInput" class="search-box" placeholder="Cari Kod Kursus, Nama Kursus atau Pensyarah..." onkeyup="tapisData()">
+            <input type="search" id="searchInput" name="carian-kursus" autocomplete="off" data-lpignore="true" data-1p-ignore class="search-box" placeholder="Cari Kod Kursus, Nama Kursus atau Pensyarah..." onkeyup="tapisData()">
             <button class="btn-refresh" onclick="muatTarikData()">Kemaskini Data</button>
             <button class="btn-action" id="btnKunciAI" style="display:none; background: rgba(139, 92, 246, 0.15); color: #7c3aed; border-color: #7c3aed;" onclick="bukaModalKunciAI()" title="Masukkan / tukar Kunci API AI (DeepSeek)">🔑 Kunci AI</button>
             <button class="btn-action" id="btnLogMasukAdmin" style="background: rgba(100,116,139,0.15); color:#475569; border-color:#475569;" onclick="bukaModalLogAdmin()" title="Log masuk pentadbir PD">🛡️ Admin</button>
@@ -555,7 +555,7 @@
                     <div class="pin-box">
                         <h3 style="color: var(--primary-color); margin-bottom: 10px;">🔐 Akses Laporan PD SULIT</h3>
                         <p style="font-size: 0.9rem; color: var(--text-secondary);">Sila masukkan Kunci Rahsia (PIN Kursus) yang anda tetapkan semasa memuat naik bahan ini.</p>
-                        <input type="password" id="inputSemakPIN" placeholder="Masukkan PIN Kursus" onkeypress="if(event.key === 'Enter') mintaAksesLaporan()">
+                        <input type="password" id="inputSemakPIN" autocomplete="new-password" placeholder="Masukkan PIN Kursus" onkeypress="if(event.key === 'Enter') mintaAksesLaporan()">
                         <input type="hidden" id="kodKursusSemasa">
                         <button class="btn btn-primary" style="width:100%" onclick="mintaAksesLaporan()" id="btnSemakPIN">Sahkan Identiti</button>
                     </div>
@@ -580,7 +580,7 @@
                 <div style="background: var(--warning-bg); padding: 1.2rem; border-radius: 8px; border: 1px solid var(--warning-text); margin-bottom: 1.5rem;">
                     <label style="color: var(--warning-text); font-weight: bold;">🛡️ Kawalan Akses Pentadbiran: Sila Masukkan Kunci Pentadbiran (Admin Master PIN):</label>
                     <div style="display:flex; gap:0.5rem; margin-top:5px; flex-wrap:wrap; align-items:center;">
-                        <input type="password" id="pinInputAdminPD" placeholder="Masukkan Admin Master PIN (Cth: ADMIN2026)..." style="border-color: var(--warning-text); flex:1; min-width:200px;">
+                        <input type="password" id="pinInputAdminPD" autocomplete="new-password" placeholder="Masukkan Admin Master PIN (Cth: ADMIN2026)..." style="border-color: var(--warning-text); flex:1; min-width:200px;">
                         <button type="button" class="btn-action" onclick="muatDataTersimpanVerifikasi()" id="btnMuatDataTersimpan" style="background: rgba(37,99,235,0.15); white-space:nowrap;">📥 Muat Data Tersimpan</button>
                     </div>
                     <p style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 4px;">* Borang ini disekat daripada pensyarah dan disimpan di lajur berasingan. Jika borang ini pernah diisi & disimpan sebelum ini, tekan "📥 Muat Data Tersimpan" (selepas masukkan PIN) untuk isi semula jawapan lama sebelum menyunting.</p>
@@ -653,7 +653,7 @@
                     <div class="pin-box">
                         <h3 style="color: var(--primary-color); margin-bottom: 10px;">🔐 Akses Tanda Dokumen</h3>
                         <p style="font-size: 0.9rem; color: var(--text-secondary);">Sila masukkan Kunci Rahsia (PIN Kursus) yang sama seperti akses Laporan PD untuk membuka dokumen bagi ditanda.</p>
-                        <input type="password" id="markInputPIN" placeholder="Masukkan PIN Kursus" onkeypress="if(event.key === 'Enter') mintaAksesTanda()">
+                        <input type="password" id="markInputPIN" autocomplete="new-password" placeholder="Masukkan PIN Kursus" onkeypress="if(event.key === 'Enter') mintaAksesTanda()">
                         <input type="hidden" id="markKodKursusSemasa">
                         <button class="btn btn-primary" style="width:100%" onclick="mintaAksesTanda()" id="btnMarkSemakPIN">Sahkan Identiti</button>
                     </div>
@@ -1292,7 +1292,6 @@
                     st.innerText = "✅ Kunci API AI telah diset — sedia untuk Audit AI.";
                     st.style.color = "#059669"; st.style.display = "block";
                     document.getElementById('kunciAIValue').value = "";
-                    document.getElementById('kunciAIAdminPin').value = "";
                     setTimeout(() => tutupModal('kunciAIModal'), 1500);
                 } else {
                     showToast(result.mesej, "error");
@@ -1339,7 +1338,7 @@
                 if (data.status === "success") {
                     senaraiFasa1 = data.fasa1 ? data.fasa1.reverse() : [];
                     senaraiFasa2 = data.fasa2 ? data.fasa2.reverse() : [];
-                    paparkanJadual(fasaAktif === 1 ? senaraiFasa1 : senaraiFasa2);
+                    tapisData();
                 } else {
                     tbody.innerHTML = '<tr><td colspan="4" style="text-align: center;">Tiada rekod penyerahan ditemui.</td></tr>';
                 }
@@ -1415,15 +1414,20 @@
         }
 
         function tapisData() {
-            const kataKunci = document.getElementById('searchInput').value.toLowerCase();
+            const kataKunci = document.getElementById('searchInput').value.trim().toLowerCase();
             const sumber = fasaAktif === 1 ? senaraiFasa1 : senaraiFasa2;
             const hasilTapis = sumber.filter(r =>
-                r.kodKursus.toLowerCase().includes(kataKunci) ||
-                r.namaKursus.toLowerCase().includes(kataKunci) ||
-                r.namaPensyarah.toLowerCase().includes(kataKunci) ||
-                r.jabatan.toLowerCase().includes(kataKunci)
+                String(r.kodKursus || "").toLowerCase().includes(kataKunci) ||
+                String(r.namaKursus || "").toLowerCase().includes(kataKunci) ||
+                String(r.namaPensyarah || "").toLowerCase().includes(kataKunci) ||
+                String(r.jabatan || "").toLowerCase().includes(kataKunci)
             );
             paparkanJadual(hasilTapis);
+            if (kataKunci && hasilTapis.length === 0 && sumber.length > 0) {
+                document.getElementById('jadualData').innerHTML =
+                    `<tr><td colspan="4" style="text-align:center;">Tiada padanan untuk carian "<strong>${kataKunci.replace(/[<>&"]/g, "")}</strong>" (${sumber.length} rekod tersembunyi). ` +
+                    `<button class="btn-action" onclick="document.getElementById('searchInput').value=''; tapisData();">✖ Kosongkan Carian</button></td></tr>`;
+            }
         }
 
         // ============================================================
@@ -1917,7 +1921,7 @@
                 Kunci API disimpan secara selamat dalam pelayan dan boleh ditukar pada bila-bila masa.
             </p>
             <label style="font-size:0.8rem; font-weight:600;">🤖 Kunci API (contoh: sk-...)</label>
-            <input type="password" id="kunciAIValue" class="form-input" placeholder="sk-..." style="width:100%; margin-bottom:1rem; padding:0.5rem; border:1px solid var(--border); border-radius:6px;">
+            <input type="password" id="kunciAIValue" autocomplete="new-password" class="form-input" placeholder="sk-..." style="width:100%; margin-bottom:1rem; padding:0.5rem; border:1px solid var(--border); border-radius:6px;">
             <div id="kunciAIStatus" style="display:none; font-size:0.82rem; margin-bottom:0.8rem;"></div>
             <button class="btn-action" id="btnSimpanKunciAI" type="button" onclick="simpanKunciAIDariWeb()" style="width:100%; background: rgba(139,92,246,0.15); color:#7c3aed; border-color:#7c3aed; padding:0.6rem;">💾 Simpan Kunci API</button>
         </div>
