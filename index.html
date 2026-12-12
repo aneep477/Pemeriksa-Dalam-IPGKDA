@@ -95,7 +95,7 @@
   </section>
 
   <!-- 2. KUNCI API -->
-  <section class="kad">
+  <section class="kad tersembunyi" id="kadKunci">
     <h2>2. Penyedia AI dan kunci API (kunci dimasukkan setiap kali guna)</h2>
     <div class="grid3">
       <div>
@@ -185,13 +185,13 @@ const S = { fasa: 'perancangan', rekod: {}, dokumen: {}, fakta: {}, silang: [], 
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 const $ = id => document.getElementById(id);
-const gs = (fn, arg) => new Promise((ok, tak) => google.script.run.withSuccessHandler(ok).withFailureHandler(e => tak(e && e.message ? e : new Error(String(e))))[fn](arg));
+const gs = (fn, arg) => new Promise((ok, tak) => (typeof google === 'undefined' || !google.script) ? tak(new Error('Aplikasi ini mesti dibuka melalui pautan Apps Script, bukan GitHub Pages.')) : google.script.run.withSuccessHandler(ok).withFailureHandler(e => tak(e && e.message ? e : new Error(String(e))))[fn](arg));
 const lencana = t => '<span class="lencana ' + esc(t) + '">' + esc(t === 'TIDAK_PASTI' ? 'TIDAK PASTI' : t) + '</span>';
 const pautanSelamat = u => /^https:\/\/(docs|drive)\.google\.com\//.test(String(u || '')) ? u : '';
 
 /* ======================= MULA ======================= */
 gs('muatAwal').then(a => {
-  AWAL = a;
+  AWAL = a; $('kadKunci').classList.toggle('tersembunyi', !a.adalahAdmin);
   $('pengguna').textContent = a.pengguna || '';
   PILIHAN_AI = { openai: { baseUrl: a.baseUrl, model: a.modelOpenai }, gemini: { model: a.modelGemini || a.model } };
   $('penyedia').value = a.penyedia === 'gemini' ? 'gemini' : 'openai';
