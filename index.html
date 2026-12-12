@@ -1,1953 +1,473 @@
 <!DOCTYPE html>
 <html lang="ms">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portal Pemeriksa Dalam (PD) | IPGM (Kemaskini Ogos 2026)</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
-
-    <style>
-        :root {
-            --bg-color: #f8fafc;
-            --surface-color: #ffffff;
-            --text-primary: #1e293b;
-            --text-secondary: #64748b;
-            --primary-color: #2563eb;
-            --primary-hover: #1d4ed8;
-            --border-color: #e2e8f0;
-            --success-bg: #d1fae5;
-            --success-text: #065f46;
-            --warning-bg: #fef3c7;
-            --warning-text: #92400e;
-            --info-bg: #dbeafe;
-            --info-text: #1e40af;
-            --error-bg: #fee2e2;
-            --error-text: #b91c1c;
-            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-            --transition: all 0.3s ease;
-        }
-
-        body.dark-mode {
-            --bg-color: #0f172a;
-            --surface-color: #1e293b;
-            --text-primary: #f8fafc;
-            --text-secondary: #94a3b8;
-            --border-color: #334155;
-            --success-bg: rgba(6, 95, 70, 0.3);
-            --success-text: #34d399;
-            --warning-bg: rgba(146, 64, 14, 0.3);
-            --warning-text: #fbbf24;
-            --info-bg: rgba(30, 58, 138, 0.3);
-            --info-text: #60a5fa;
-            --error-bg: rgba(153, 27, 27, 0.3);
-            --error-text: #f87171;
-        }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; }
-        body { font-family: 'Inter', sans-serif; background-color: var(--bg-color); color: var(--text-primary); line-height: 1.6; }
-        a { text-decoration: none; color: inherit; }
-        ul { list-style: none; }
-        section { padding: 2.5rem 8%; }
-
-        #loader {
-            position: fixed; inset: 0; background: var(--bg-color); z-index: 9999;
-            display: flex; justify-content: center; align-items: center;
-            transition: opacity 0.4s ease, visibility 0.4s ease;
-        }
-        #loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-        .spinner { width: 50px; height: 50px; border: 5px solid var(--border-color); border-top-color: var(--primary-color); border-radius: 50%; animation: spin 1s linear infinite; }
-        @keyframes spin { to { transform: rotate(360deg); } }
-
-        navbar { position: fixed; top: 0; width: 100%; padding: 1rem 8%; background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(10px); display: flex; justify-content: space-between; align-items: center; z-index: 900; border-bottom: 1px solid var(--border-color); }
-        body.dark-mode navbar { background: rgba(30, 41, 59, 0.85); }
-        .logo { font-size: 1.5rem; font-weight: 700; color: var(--primary-color); }
-        .nav-links { display: flex; gap: 1.5rem; align-items: center; }
-        .nav-links li a { font-weight: 600; font-size: 0.95rem; }
-        .theme-toggle { background: none; border: none; font-size: 1.4rem; cursor: pointer; color: var(--text-primary); }
-
-        .hero { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; min-height: 25vh; padding-top: 100px; padding-bottom: 1rem; }
-        .hero h1 { font-size: 2.5rem; margin-bottom: 0.5rem; }
-        .hero p { font-size: 1.1rem; color: var(--text-secondary); max-width: 650px; margin-bottom: 1.5rem; }
-
-        .tab-container { display: flex; justify-content: center; gap: 1rem; margin-bottom: 1.5rem; }
-        .tab-btn { padding: 0.8rem 1.8rem; border-radius: 8px; font-weight: 600; cursor: pointer; border: 1px solid var(--border-color); background: var(--surface-color); color: var(--text-secondary); transition: var(--transition); }
-        .tab-btn.active { background: var(--primary-color); color: white; border-color: var(--primary-color); box-shadow: var(--shadow); }
-
-        .btn { padding: 0.8rem 1.8rem; border-radius: 8px; font-weight: 600; cursor: pointer; border: none; font-size: 0.95rem; transition: var(--transition); }
-        .btn-primary { background: var(--primary-color); color: white; }
-        .btn-primary:hover { background: var(--primary-hover); }
-
-        .form-container { max-width: 1000px; margin: 0 auto; background: var(--surface-color); padding: 2rem; border-radius: 12px; box-shadow: var(--shadow); border: 1px solid var(--border-color); }
-        .form-grid-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
-        .column-title { font-size: 1.1rem; color: var(--primary-color); margin-bottom: 1.5rem; border-bottom: 2px solid var(--border-color); padding-bottom: 0.5rem; }
-
-        @media (max-width: 768px) {
-            .form-grid-layout { grid-template-columns: 1fr; gap: 1.5rem; }
-        }
-
-        .form-group { margin-bottom: 1.2rem; }
-        label { display: block; margin-bottom: 0.4rem; font-weight: 600; font-size: 0.95rem; }
-        input[type="text"], input[type="email"], input[type="date"], input[type="file"], input[type="password"], textarea, select { width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-color); color: var(--text-primary); transition: var(--transition); font-family: inherit;}
-        input:focus, textarea:focus, select:focus { outline: none; border-color: var(--primary-color); }
-
-        .controls { display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
-        .search-box { flex: 1; min-width: 250px; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 8px; background: var(--surface-color); color: var(--text-primary); }
-        .btn-refresh { background: var(--primary-color); color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 600; cursor: pointer; transition: var(--transition); }
-
-        .table-container { background: var(--surface-color); border-radius: 12px; box-shadow: var(--shadow); overflow-x: auto; border: 1px solid var(--border-color); }
-        table.main-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.92rem; }
-        table.main-table > thead > tr > th, table.main-table > tbody > tr > td { padding: 1.2rem; border-bottom: 1px solid var(--border-color); vertical-align: top; }
-        table.main-table > thead > tr > th { background-color: rgba(0,0,0,0.02); font-weight: 600; white-space: nowrap; }
-
-        .badge-status { padding: 0.35rem 0.75rem; border-radius: 9999px; font-size: 0.8rem; font-weight: 600; display: inline-block; white-space: nowrap; }
-        .badge-success { background-color: var(--success-bg); color: var(--success-text); }
-        .badge-warning { background-color: var(--warning-bg); color: var(--warning-text); }
-        .badge-info { background-color: var(--info-bg); color: var(--info-text); }
-
-        .btn-action { padding: 0.4rem 0.8rem; font-size: 0.8rem; border-radius: 6px; border: 1px solid var(--primary-color); background: rgba(37,99,235,0.1); color: var(--primary-color); cursor: pointer; font-weight: 600; margin-right: 5px; margin-bottom: 5px;}
-        .btn-action:hover { background: var(--primary-color); color: white; }
-
-        .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.8); z-index: 10000; display: flex; justify-content: center; align-items: center; opacity: 0; visibility: hidden; transition: var(--transition); backdrop-filter: blur(4px); }
-        .modal-overlay.active { opacity: 1; visibility: visible; }
-        .modal-box { background: var(--bg-color); width: 95%; max-width: 1050px; height: 92vh; border-radius: 12px; display: flex; flex-direction: column; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); transform: translateY(20px); transition: var(--transition); border: 1px solid var(--border-color); }
-        .modal-overlay.active .modal-box { transform: translateY(0); }
-        .modal-header { padding: 1.5rem 2rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; background: var(--surface-color); border-radius: 12px 12px 0 0; }
-        .modal-header h2 { font-size: 1.2rem; color: var(--primary-color); }
-        .modal-header-actions { display: flex; gap: 0.5rem; align-items: center; }
-        .close-btn { background: var(--error-bg); color: var(--error-text); border: none; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; font-weight: bold; font-size: 1.2rem; transition: 0.2s; display: flex; justify-content: center; align-items: center; }
-        .close-btn:hover { background: var(--error); color: white; }
-        .modal-body { padding: 2rem; overflow-y: auto; background-color: var(--bg-color); flex-grow: 1; position: relative;}
-
-        .checklist-table { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; background: var(--surface-color); border-radius: 8px; overflow: hidden; }
-        .checklist-table th, .checklist-table td { border: 1px solid var(--border-color); padding: 10px 12px; font-size: 0.88rem; vertical-align: top; }
-        .checklist-table th { background: var(--primary-color); color: white; text-align: left; }
-        .checklist-table tr.item-unselected { background-color: #fef2f2 !important; border: 1px solid #fca5a5; }
-
-        .pin-overlay { position: absolute; inset: 0; background: var(--bg-color); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 10; padding: 2rem; text-align: center;}
-        .pin-box { background: var(--surface-color); padding: 2rem; border-radius: 12px; box-shadow: var(--shadow); border: 1px solid var(--border-color); max-width: 400px; width: 100%;}
-        .pin-box input { margin: 1rem 0; font-size: 1.2rem; text-align: center; letter-spacing: 2px;}
-
-        /* ====== SAIZ BESAR UNTUK MODAL TANDA DOKUMEN ====== */
-        #markModal .modal-box {
-            max-width: 96vw;
-            width: 96vw;
-            height: 96vh;
-        }
-        #markCanvasBg {
-            background: white;
-            box-shadow: var(--shadow);
-            max-width: 100%;
-            display: block;
-        }
-        .mark-canvas-wrapper {
-            position: relative;
-            display: inline-block;
-            max-width: 100%;
-        }
-        #markCanvasInk {
-            position: absolute;
-            top: 0;
-            left: 0;
-            max-width: 100%;
-            cursor: crosshair;
-        }
-        .mark-canvas-wrapper.mode-padam #markCanvasInk {
-            cursor: cell;
-        }
-        .mark-comment-box {
-            margin-top: 1rem;
-            background: var(--surface-color);
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 1rem;
-        }
-        .mark-comment-box .komen-label-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-            margin-bottom: 0.5rem;
-        }
-        .mark-comment-box textarea {
-            resize: vertical;
-        }
-
-        /* ====== LAPORAN WEB: NEUTRAL (TIADA BOLD / WARNA) ====== */
-        .audit-report-content { font-size: 0.95rem; line-height: 1.7; color: var(--text-primary); display: none;}
-        .audit-report-content h1, .audit-report-content h2, .audit-report-content h3 {
-            margin-top: 1.5rem; margin-bottom: 0.8rem;
-            color: var(--text-primary);
-            border-bottom: 1px solid var(--border-color);
-            padding-bottom: 0.3rem;
-            font-size: 1.15rem;
-            font-weight: normal;
-        }
-        .audit-report-content p { margin-bottom: 1rem; }
-        .audit-report-content strong,
-        .audit-report-content b {
-            font-weight: normal;
-            color: inherit;
-        }
-        .audit-report-content table {
-            width: 100%; border-collapse: collapse; margin-bottom: 1.5rem;
-            background-color: var(--surface-color);
-            box-shadow: none;
-        }
-        .audit-report-content th, .audit-report-content td {
-            border: 1px solid var(--border-color);
-            padding: 12px 15px; text-align: left; vertical-align: top;
-        }
-        .audit-report-content th {
-            background-color: var(--surface-color);
-            color: var(--text-primary);
-            font-weight: normal;
-        }
-        .audit-report-content .audit-status-warning,
-        .audit-report-content .audit-status-tdkpatuh,
-        .audit-report-content .audit-status-patuh {
-            color: inherit;
-            font-weight: normal;
-            background: none;
-        }
-
-        .faq-container { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 1rem; }
-        .faq-item { background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden; box-shadow: var(--shadow); transition: var(--transition); }
-        .faq-question { width: 100%; padding: 1.2rem 1.5rem; text-align: left; background: none; border: none; font-size: 1rem; font-weight: 600; color: var(--text-primary); cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-family: inherit; }
-        .faq-question:hover { background: rgba(0,0,0,0.015); }
-        .faq-icon { font-size: 1.3rem; font-weight: bold; color: var(--primary-color); transition: transform 0.3s ease; }
-        .faq-answer { max-height: 0; overflow: hidden; transition: max-height 0.3s ease, padding 0.3s ease; padding: 0 1.5rem; background: var(--bg-color); font-size: 0.93rem; color: var(--text-secondary); line-height: 1.7; }
-        .faq-item.active { border-color: var(--primary-color); }
-        .faq-item.active .faq-answer { max-height: 300px; padding: 1rem 1.5rem 1.2rem 1.5rem; border-top: 1px solid var(--border-color); }
-        .faq-item.active .faq-icon { transform: rotate(45deg); color: var(--error-text); }
-
-        #toast-container { position: fixed; bottom: 20px; left: 20px; z-index: 10500; display: flex; flex-direction: column; gap: 10px; }
-        .toast { padding: 0.9rem 1.3rem; border-radius: 8px; color: white; font-weight: 600; box-shadow: var(--shadow); transform: translateX(-120%); opacity: 0; transition: all 0.4s ease; }
-        .toast.show { transform: translateX(0); opacity: 1; }
-        .toast.success { background-color: var(--success-text); }
-        .toast.error { background-color: var(--error-text); }
-
-        /* ====== FUNGSI TANDA DOKUMEN ====== */
-        #markDocSelector button.doc-aktif {
-            background: var(--primary-color) !important;
-            color: white !important;
-        }
-
-        /* ====== KAWASAN CETAK DOKUMEN BERTANDA (SAIZ PENUH A4, BUKAN SAIZ POPUP) ====== */
-        #markPrintContainer { display: none; }
-        #markPrintContainer .mark-print-title {
-            padding: 10px 0;
-            margin-bottom: 14px;
-            border-bottom: 2px solid #000;
-        }
-        #markPrintContainer .mark-print-page {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            width: 100%;
-        }
-        #markPrintContainer .mark-print-canvas {
-            width: 100%;
-            height: auto;
-            box-shadow: none;
-        }
-        #markPrintContainer .mark-print-comment {
-            width: 100%;
-            border-top: 2px dashed #999;
-            padding: 8px 4px;
-            font-size: 12px;
-            margin-top: 6px;
-            box-sizing: border-box;
-        }
-        #markPrintContainer .mark-print-comment-label {
-            font-weight: bold;
-            text-transform: uppercase;
-            font-size: 10px;
-            letter-spacing: 1px;
-            color: #dc2626;
-        }
-        #markPrintContainer .mark-print-comment-text {
-            margin-top: 3px;
-            white-space: pre-wrap;
-            word-break: break-word;
-        }
-
-        /* ====== FORMAT KHAS UNTUK CETAK / SIMPAN PDF (LAPORAN PD, BORANG VERIFIKASI & DOKUMEN BERTANDA) ====== */
-        @media print {
-            @page {
-                size: A4 portrait;
-                margin: 10mm;
-            }
-            body * {
-                visibility: hidden;
-            }
-            #checklistModal, #checklistModal *,
-            #reportModal.active, #reportModal.active *,
-            #markPrintContainer.active, #markPrintContainer.active * {
-                visibility: visible;
-            }
-            #checklistModal, #reportModal.active, #markPrintContainer.active {
-                position: absolute;
-                left: 0;
-                top: 0;
-                width: 100%;
-                background: white !important;
-                display: block !important;
-            }
-            #checklistModal .modal-box, #reportModal.active .modal-box {
-                width: 100%;
-                max-width: 100%;
-                height: auto;
-                box-shadow: none;
-                border: none;
-            }
-            #checklistModal .modal-body, #reportModal.active .modal-body {
-                overflow: visible;
-                padding: 1rem;
-            }
-            #checklistModal .close-btn,
-            #reportModal .close-btn,
-            #checklistModal #pinInputAdminPD,
-            #reportModal #pinOverlay,
-            #checklistModal .modal-header p,
-            #checklistModal button[type="submit"],
-            #checklistModal .btn-cetak,
-            #reportModal .btn-cetak-laporan,
-            #markModal {
-                display: none !important;
-            }
-            #checklistModal .modal-header, #reportModal .modal-header {
-                border-bottom: 2px solid #000;
-                background: white !important;
-            }
-            #checklistModal .modal-header h2, #reportModal .modal-header h2 {
-                color: #000 !important;
-            }
-            .checklist-table th, .audit-report-content th {
-                background: #e5e7eb !important;
-                color: #000 !important;
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
-            }
-            .checklist-table, .checklist-table th, .checklist-table td,
-            .audit-report-content table, .audit-report-content th, .audit-report-content td {
-                border: 1px solid #000 !important;
-            }
-            select, textarea, input {
-                border: none !important;
-                background: none !important;
-                -webkit-appearance: none;
-                appearance: none;
-                color: #000 !important;
-            }
-            textarea {
-                resize: none;
-                height: auto !important;
-                overflow: visible;
-            }
-            #markPrintContainer .mark-print-page {
-                page-break-inside: avoid;
-                break-inside: avoid;
-                page-break-after: always;
-                break-after: page;
-            }
-            #markPrintContainer .mark-print-page:last-of-type {
-                page-break-after: avoid;
-                break-after: auto;
-            }
-        }
-    </style>
+<base target="_top">
+<meta charset="utf-8">
+<title>Semakan PD</title>
+<style>
+  :root { --biru:#1f4e79; --biru2:#dbe5f1; --merah:#b3261e; --kuning:#9a6700; --hijau:#1e7b34; --kelabu:#6b7280; --garis:#d9dee5; --latar:#f6f7f9; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 14px/1.45 "Segoe UI", Roboto, Arial, sans-serif; color:#1f2328; background:var(--latar); }
+  header { background:var(--biru); color:#fff; padding:14px 22px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0; font-weight:600; }
+  header .kecil { font-size:12px; opacity:.85; }
+  main { max-width:1180px; margin:0 auto; padding:18px; }
+  .kad { background:#fff; border:1px solid var(--garis); border-radius:10px; padding:16px 18px; margin-bottom:16px; }
+  .kad h2 { font-size:15px; margin:0 0 12px; color:var(--biru); }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px 16px; }
+  .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px 16px; }
+  @media (max-width:760px){ .grid2,.grid3{ grid-template-columns:1fr; } }
+  label { display:block; font-size:12px; color:#374151; margin-bottom:3px; font-weight:600; }
+  input[type=text], input[type=password], select, textarea { width:100%; padding:7px 9px; border:1px solid #c7ced8; border-radius:6px; font:inherit; background:#fff; }
+  textarea { resize:vertical; }
+  .pilihan { display:flex; gap:8px; flex-wrap:wrap; }
+  .pilihan label { font-weight:500; display:flex; gap:6px; align-items:center; padding:7px 12px; border:1px solid #c7ced8; border-radius:20px; cursor:pointer; background:#fff; margin:0; }
+  .pilihan input { margin:0; }
+  button { font:inherit; padding:8px 16px; border-radius:6px; border:1px solid var(--biru); background:var(--biru); color:#fff; cursor:pointer; }
+  button.sekunder { background:#fff; color:var(--biru); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  .baris { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .nota { font-size:12px; color:var(--kelabu); }
+  .amaran { background:#fff4e5; border:1px solid #f3c98b; color:#7a4b00; padding:10px 12px; border-radius:8px; margin:8px 0; }
+  .bahaya { background:#fdecea; border:1px solid #f1aeb5; color:#8a1c14; padding:10px 12px; border-radius:8px; margin:8px 0; }
+  .ok { background:#e8f5ec; border:1px solid #9fd3ad; color:#145a28; padding:10px 12px; border-radius:8px; margin:8px 0; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { border-bottom:1px solid var(--garis); padding:6px 7px; vertical-align:top; text-align:left; }
+  th { background:var(--biru2); font-weight:600; position:sticky; top:0; }
+  .lencana { display:inline-block; padding:1px 8px; border-radius:10px; font-size:11px; font-weight:700; white-space:nowrap; }
+  .KRITIKAL { background:#fdecea; color:var(--merah); }
+  .MINOR { background:#fff4e5; color:var(--kuning); }
+  .PATUH { background:#e8f5ec; color:var(--hijau); }
+  .MAKLUMAT, .TIDAK_PASTI { background:#eef2f7; color:#374151; }
+  .bukti { font-size:12px; color:#4b5563; font-style:italic; margin-top:3px; }
+  .kecil { font-size:12px; }
+  #kemajuan li { margin:3px 0; }
+  #kemajuan .jalan::before { content:'⏳ '; } #kemajuan .siap::before { content:'✅ '; } #kemajuan .gagal::before { content:'⚠️ '; }
+  .ringkasan { display:flex; gap:12px; flex-wrap:wrap; }
+  .kotak { flex:1; min-width:150px; border:1px solid var(--garis); border-radius:8px; padding:10px; background:#fafbfc; }
+  .kotak b { display:block; font-size:13px; }
+  .kotak .besar { font-size:16px; font-weight:700; margin-top:4px; }
+  details > summary { cursor:pointer; font-weight:600; color:var(--biru); margin:8px 0; }
+  .sel-item select { width:auto; min-width:92px; padding:4px; }
+  .sel-item textarea { min-height:44px; font-size:12px; }
+  .tersembunyi { display:none; }
+  .ubah { background:#fffbe6; }
+</style>
 </head>
 <body>
+<header>
+  <div>
+    <h1>Semakan Pemeriksa Dalam (PD)</h1>
+    <div class="kecil">MK → JST → Tugasan → Rubrik · Fasa Perancangan & Selepas Moderasi · Buku Panduan Pentaksiran IPG Ogos 2026</div>
+  </div>
+  <div class="kecil" id="pengguna">Memuatkan…</div>
+</header>
 
-    <div id="loader"><div class="spinner"></div></div>
+<main>
+  <div id="ralatAwal"></div>
 
-    <navbar>
-        <div class="logo">Portal PD IPG</div>
-        <ul class="nav-links">
-            <li><a href="#home">Utama</a></li>
-            <li><a href="#muatnaik">Muat Naik</a></li>
-            <li><a href="#papanpemuka">Papan Pemuka</a></li>
-            <li><a href="#faq">FAQ</a></li>
-            <li><button class="theme-toggle" id="themeToggle">🌙</button></li>
-        </ul>
-    </navbar>
-
-    <section class="hero" id="home">
-        <h1>Sistem Verifikasi Pentaksiran Berterusan</h1>
-        <p>Borang Verifikasi Penjaminan Kualiti IPGM (Kemaskini Ogos 2026):</p>
-    </section>
-
-    <!-- TAB SWITCHER -->
-    <div class="tab-container">
-        <button class="tab-btn active" id="btnTab1" onclick="tukarFasa(1)">Fasa 1: Perancangan</button>
-        <button class="tab-btn" id="btnTab2" onclick="tukarFasa(2)">Fasa 2: Selepas Moderasi</button>
+  <!-- 1. PILIH -->
+  <section class="kad" id="kadPilih">
+    <h2>1. Pilih fasa dan kursus</h2>
+    <div class="pilihan" style="margin-bottom:12px">
+      <label><input type="radio" name="fasa" value="perancangan" checked> A. Fasa Perancangan (MK, JST, Tugasan, Rubrik)</label>
+      <label><input type="radio" name="fasa" value="moderasi"> B. Fasa Selepas Moderasi (LAM-PT-04-01 hingga 04)</label>
     </div>
-
-    <!-- BORANG FASA 1 (PERANCANGAN) -->
-    <section id="seksyenFasa1">
-        <div class="form-container">
-            <h2 style="text-align: center; margin-bottom: 1.5rem; color: var(--primary-color);">Penyerahan Bahan (Fasa Perancangan)</h2>
-            <form id="formFasa1" novalidate>
-                <div class="form-grid-layout">
-                    <div class="form-column">
-                        <h3 class="column-title">A. Maklumat Asas Kursus</h3>
-                        <div class="form-group"><label>Jabatan:</label><input type="text" id="jabatan1" required placeholder="Cth: Jabatan Pengajian Melayu"></div>
-                        <div class="form-group"><label>Nama Pensyarah:</label><input type="text" id="pensyarah1" required placeholder="Cth: Dr. Ahmad Hakimi"></div>
-                        <div class="form-group"><label>Kod Kursus:</label><input type="text" id="kod1" required placeholder="Cth: BMMB3013" style="text-transform: uppercase;"></div>
-                        <div class="form-group"><label>Nama Kursus:</label><input type="text" id="namaKursus1" required placeholder="Cth: Kesusasteraan Melayu"></div>
-                        <div class="form-group" style="background: var(--warning-bg); padding: 15px; border-radius: 8px; border: 1px solid var(--warning-text); margin-top: 1rem;">
-                            <label style="color: var(--warning-text);">🔐 Kunci Rahsia (PIN / ID Staf):</label>
-                            <input type="password" id="pin1" autocomplete="new-password" required placeholder="Cth: 123456" style="border-color: var(--warning-text);">
-                            <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 5px;">* PIN ini diperlukan untuk membaca Laporan PD SULIT dan menanda dokumen.</p>
-                        </div>
-                    </div>
-                    <div class="form-column">
-                        <h3 class="column-title">B. Muat Naik Instrumen</h3>
-                        <div class="form-group"><label>1. Maklumat Kursus (MK):</label><input type="file" id="failMK" required accept=".pdf,.doc,.docx"></div>
-                        <div class="form-group"><label>2. Jadual Spesifikasi Tugasan (JST):</label><input type="file" id="failJST" required accept=".pdf,.doc,.docx,.xls,.xlsx"></div>
-                        <div class="form-group"><label>3. Soalan Tugasan:</label><input type="file" id="failTugasan" required accept=".pdf,.doc,.docx"></div>
-                        <div class="form-group"><label>4. Rubrik Pemarkahan:</label><input type="file" id="failRubrik" required accept=".pdf,.doc,.docx,.xls,.xlsx"></div>
-                        <div class="form-group"><label>5. Borang Semakan SME:</label><input type="file" id="failSME" required accept=".pdf,.doc,.docx"></div>
-                        <div class="form-group"><label>6. JSU (Pilihan):</label><input type="file" id="failJSU" accept=".pdf,.doc,.docx,.xls,.xlsx"></div>
-                    </div>
-                </div>
-                <button type="submit" id="btnHantar1" class="btn btn-primary" style="width: 100%; padding: 1rem;">Sahkan & Muat Naik Bahan Fasa 1</button>
-            </form>
-        </div>
-    </section>
-
-    <!-- BORANG FASA 2 (SELEPAS MODERASI) -->
-    <section id="seksyenFasa2" style="display: none;">
-        <div class="form-container">
-            <h2 style="text-align: center; margin-bottom: 1.5rem; color: #059669;">Penyerahan Bahan (Fasa Selepas Moderasi)</h2>
-            <form id="formFasa2" novalidate>
-                <div class="form-grid-layout">
-                    <div class="form-column">
-                        <h3 class="column-title" style="color: #059669;">A. Maklumat Asas & Kawalan</h3>
-                        <div class="form-group"><label>Jabatan:</label><input type="text" id="jabatan2" required placeholder="Cth: Jabatan Pengajian Melayu"></div>
-                        <div class="form-group"><label>Nama Pensyarah:</label><input type="text" id="pensyarah2" required placeholder="Cth: Dr. Ahmad Hakimi"></div>
-                        <div class="form-group"><label>Emel Pensyarah:</label><input type="email" id="emel2" required placeholder="pensyarah@ipg.edu.my"></div>
-                        <div class="form-group"><label>Kod Kursus:</label><input type="text" id="kod2" required placeholder="Cth: BMMB3013" style="text-transform: uppercase;"></div>
-                        <div class="form-group"><label>Nama Kursus:</label><input type="text" id="namaKursus2" required placeholder="Cth: Kesusasteraan Melayu"></div>
-                        <div class="form-group"><label>Tarikh Taklimat PB Pelajar:</label><input type="date" id="taklimat2" required></div>
-                        <div class="form-group"><label>Tarikh Akhir Verifikasi PD:</label><input type="date" id="tarikhAkhir2" required></div>
-                        <div class="form-group" style="background: var(--warning-bg); padding: 15px; border-radius: 8px; border: 1px solid var(--warning-text);">
-                            <label style="color: var(--warning-text);">🔐 Kunci Rahsia (PIN / ID Staf):</label>
-                            <input type="password" id="pin2" autocomplete="new-password" required placeholder="Cth: 123456" style="border-color: var(--warning-text);">
-                        </div>
-                    </div>
-                    <div class="form-column">
-                        <h3 class="column-title" style="color: #059669;">B. Muat Naik Instrumen</h3>
-                        <div class="form-group"><label>1. Sampel Tugasan & Komen Pensyarah:</label><input type="file" id="failSampel" required accept=".pdf,.doc,.docx"></div>
-                        <div class="form-group"><label>2. Borang Markah PB (LAM PT04-01):</label><input type="file" id="failLAM1" required accept=".pdf,.doc,.docx,.xls,.xlsx"></div>
-                        <div class="form-group"><label>3. Borang Moderasi (LAM PT04-02):</label><input type="file" id="failLAM2" required accept=".pdf,.doc,.docx"></div>
-                        <div class="form-group"><label>4. Laporan Panel (LAM PT04-03):</label><input type="file" id="failLAM3" required accept=".pdf,.doc,.docx"></div>
-                        <div class="form-group"><label>5. Laporan Kes Gagal (LAM PT04-04) (Pilihan):</label><input type="file" id="failLAM4" accept=".pdf,.doc,.docx"></div>
-                    </div>
-                </div>
-                <button type="submit" id="btnHantar2" class="btn btn-primary" style="background: #059669; width: 100%; padding: 1rem;">Sahkan & Muat Naik Bahan Fasa 2</button>
-            </form>
-        </div>
-    </section>
-
-    <!-- PAPAN PEMUKA AUDIT -->
-    <section id="papanpemuka">
-        <h2 style="text-align: center; margin-bottom: 0.5rem;">Papan Pemuka Status Semakan PD</h2>
-        <p style="text-align: center; color: var(--text-secondary); margin-bottom: 2rem;">Laporan PD diklasifikasikan sebagai <strong>SULIT</strong>.</p>
-
-        <div class="controls">
-            <input type="search" id="searchInput" name="carian-kursus" autocomplete="off" data-lpignore="true" data-1p-ignore class="search-box" placeholder="Cari Kod Kursus, Nama Kursus atau Pensyarah..." onkeyup="tapisData()">
-            <button class="btn-refresh" onclick="muatTarikData()">Kemaskini Data</button>
-            <button class="btn-action" id="btnKunciAI" style="display:none; background: rgba(139, 92, 246, 0.15); color: #7c3aed; border-color: #7c3aed;" onclick="bukaModalKunciAI()" title="Masukkan / tukar Kunci API AI (DeepSeek)">🔑 Kunci AI</button>
-            <button class="btn-action" id="btnLogMasukAdmin" style="background: rgba(100,116,139,0.15); color:#475569; border-color:#475569;" onclick="bukaModalLogAdmin()" title="Log masuk pentadbir PD">🛡️ Admin</button>
-        </div>
-
-        <div class="table-container">
-            <table class="main-table">
-                <thead>
-                    <tr>
-                        <th style="width: 15%;">Status Audit</th>
-                        <th style="width: 18%;">Kod & Kursus</th>
-                        <th style="width: 18%;">Pensyarah / Jabatan</th>
-                        <th style="width: 49%;">Akses Laporan PD</th>
-                    </tr>
-                </thead>
-                <tbody id="jadualData">
-                    <tr><td colspan="4" style="text-align: center; color: var(--text-secondary);">Sedang memuatkan data...</td></tr>
-                </tbody>
-            </table>
-        </div>
-    </section>
-
-    <!-- SEKSYEN FAQ ACCORDION -->
-    <section id="faq" style="background-color: rgba(0,0,0,0.015); border-top: 1px solid var(--border-color);">
-        <h2 style="text-align: center; margin-bottom: 0.5rem;">Soalan Lazim (FAQ)</h2>
-        <p style="text-align: center; color: var(--text-secondary); margin-bottom: 2rem;">Panduan serta jawapan umum berkaitan penggunaan Portal Verifikasi PD IPG.</p>
-
-        <div class="faq-container">
-            <div class="faq-item">
-                <button class="faq-question" onclick="toggleFAQ(this)">
-                    <span>Daripada manakah Laporan PD dibaca?</span>
-                    <span class="faq-icon">+</span>
-                </button>
-                <div class="faq-answer">
-                    <p>Laporan PD dibaca secara terus daripada <strong>Cell M (Lajur 13)</strong> untuk Fasa 1 atau <strong>Lajur O (Lajur 15)</strong> untuk Fasa 2 di dalam pangkalan data Google Sheets anda.</p>
-                </div>
-            </div>
-
-            <div class="faq-item">
-                <button class="faq-question" onclick="toggleFAQ(this)">
-                    <span>Bagaimanakah cara membaca Laporan PD SULIT?</span>
-                    <span class="faq-icon">+</span>
-                </button>
-                <div class="faq-answer">
-                    <p>Laporan PD diklasifikasikan sebagai <strong>SULIT</strong>. Untuk membacanya, tekan butang <code>📄 Laporan PD</code> pada Papan Pemuka selepas status bertukar ke 'Disahkan PD'.</p>
-                </div>
-            </div>
-
-            <div class="faq-item">
-                <button class="faq-question" onclick="toggleFAQ(this)">
-                    <span>Siapakah yang boleh mengisi Borang Verifikasi Admin?</span>
-                    <span class="faq-icon">+</span>
-                </button>
-                <div class="faq-answer">
-                    <p>Borang Verifikasi PD dikhasikan **EXKLUSIF HANYA UNTUK PENTADBIR / PD**. Pensyarah yang memuat naik bahan disekat daripada membaca borang ini. Ia memerlukan Kunci Pentadbiran (Admin Master PIN) khas untuk diakses.</p>
-                </div>
-            </div>
-
-            <div class="faq-item">
-                <button class="faq-question" onclick="toggleFAQ(this)">
-                    <span>Bolehkah Laporan PD dan Borang Verifikasi dicetak atau disimpan?</span>
-                    <span class="faq-icon">+</span>
-                </button>
-                <div class="faq-answer">
-                    <p>Ya. Kedua-dua dokumen mempunyai butang <code>🖨️ Cetak / Simpan PDF</code> selepas dibuka. Tetingkap cetak pelayar akan terbuka — pilih "Save as PDF" untuk simpan sebagai fail PDF, atau pilih pencetak fizikal untuk cetak terus.</p>
-                </div>
-            </div>
-
-            <div class="faq-item">
-                <button class="faq-question" onclick="toggleFAQ(this)">
-                    <span>Bagaimana cara guna fungsi Tanda Dokumen?</span>
-                    <span class="faq-icon">+</span>
-                </button>
-                <div class="faq-answer">
-                    <p>Tekan butang <code>✏️ Tanda Dokumen</code> pada Papan Pemuka, masukkan PIN Kursus (sama seperti PIN untuk baca Laporan PD), pilih dokumen (MK/JST/Tugasan/Rubrik/SME/JSU) yang ingin ditanda, dan lukis terus di atas paparan PDF menggunakan pen (warna merah tetap). Tekan "💾 Simpan Tanda" untuk menyimpan lakaran anda pada setiap muka surat.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- MODAL 1: BACA LAPORAN PD TERUS DARI PANGKALAN DATA -->
-    <div class="modal-overlay" id="reportModal">
-        <div class="modal-box">
-            <div class="modal-header">
-                <h2 id="modalTitle">Kunci Rahsia Diperlukan</h2>
-                <div class="modal-header-actions">
-                    <button class="btn-action btn-cetak-laporan" id="btnCetakLaporan" style="display:none; background: rgba(100,116,139,0.15); color:#475569; border-color:#475569;" onclick="cetakLaporanPD()">🖨️ Cetak / Simpan PDF</button>
-                    <button class="close-btn" onclick="tutupModal('reportModal')">&times;</button>
-                </div>
-            </div>
-            <div class="modal-body">
-                <div class="pin-overlay" id="pinOverlay">
-                    <div class="pin-box">
-                        <h3 style="color: var(--primary-color); margin-bottom: 10px;">🔐 Akses Laporan PD SULIT</h3>
-                        <p style="font-size: 0.9rem; color: var(--text-secondary);">Sila masukkan Kunci Rahsia (PIN Kursus) yang anda tetapkan semasa memuat naik bahan ini.</p>
-                        <input type="password" id="inputSemakPIN" autocomplete="new-password" placeholder="Masukkan PIN Kursus" onkeypress="if(event.key === 'Enter') mintaAksesLaporan()">
-                        <input type="hidden" id="kodKursusSemasa">
-                        <button class="btn btn-primary" style="width:100%" onclick="mintaAksesLaporan()" id="btnSemakPIN">Sahkan Identiti</button>
-                    </div>
-                </div>
-
-                <div class="audit-report-content" id="modalReportBody">
-                    <!-- Teks Laporan PD disuntik di sini -->
-                </div>
-            </div>
-        </div>
+    <div class="grid2">
+      <div>
+        <label for="rekod">Rekod daripada sheet PEMERIKSA DALAM 2027</label>
+        <select id="rekod"><option value="">— Isi secara manual —</option></select>
+        <div class="nota">Sheet sumber dibaca sahaja; aplikasi ini tidak mengubahnya.</div>
+      </div>
+      <div class="grid2">
+        <div><label for="kodKursus">Kod kursus</label><input type="text" id="kodKursus"></div>
+        <div><label for="namaKursus">Nama kursus</label><input type="text" id="namaKursus"></div>
+        <div><label for="namaPensyarah">Pensyarah</label><input type="text" id="namaPensyarah"></div>
+        <div><label for="program">Program</label><input type="text" id="program" placeholder="cth PDPP / PISMP"></div>
+      </div>
     </div>
-
-    <!-- MODAL 2: BORANG DIGITAL SENARAI SEMAK VERIFIKASI PD (ADMIN ONLY) -->
-    <div class="modal-overlay" id="checklistModal">
-        <div class="modal-box">
-            <div class="modal-header">
-                <h2 id="checklistTitle">Borang Verifikasi Penjaminan Kualiti PD (Admin Only)</h2>
-                <button class="close-btn" onclick="mintaTutupChecklistModal()">&times;</button>
-            </div>
-            <div class="modal-body">
-
-                <div style="background: var(--warning-bg); padding: 1.2rem; border-radius: 8px; border: 1px solid var(--warning-text); margin-bottom: 1.5rem;">
-                    <label style="color: var(--warning-text); font-weight: bold;">🛡️ Kawalan Akses Pentadbiran: Sila Masukkan Kunci Pentadbiran (Admin Master PIN):</label>
-                    <div style="display:flex; gap:0.5rem; margin-top:5px; flex-wrap:wrap; align-items:center;">
-                        <input type="password" id="pinInputAdminPD" autocomplete="new-password" placeholder="Masukkan Admin Master PIN (Cth: ADMIN2026)..." style="border-color: var(--warning-text); flex:1; min-width:200px;">
-                        <button type="button" class="btn-action" onclick="muatDataTersimpanVerifikasi()" id="btnMuatDataTersimpan" style="background: rgba(37,99,235,0.15); white-space:nowrap;">📥 Muat Data Tersimpan</button>
-                    </div>
-                    <p style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 4px;">* Borang ini disekat daripada pensyarah dan disimpan di lajur berasingan. Jika borang ini pernah diisi & disimpan sebelum ini, tekan "📥 Muat Data Tersimpan" (selepas masukkan PIN) untuk isi semula jawapan lama sebelum menyunting.</p>
-                    <p id="statusDataTersimpan" style="font-size: 0.78rem; margin-top: 4px; display:none;"></p>
-                </div>
-
-                <form id="formChecklistPD" novalidate>
-                    <table class="checklist-table">
-                        <thead>
-                            <tr>
-                                <th style="width: 5%;">Bil</th>
-                                <th style="width: 40%;">Perkara / Soalan Verifikasi</th>
-                                <th style="width: 35%;">Pilihan Jawapan (Wajib Pilih)</th>
-                                <th style="width: 20%;">Catatan Audit</th>
-                            </tr>
-                        </thead>
-                        <tbody id="checklistTableBody">
-                            <!-- Soalan dan pilihan dropdown disuntik secara dinamik oleh JS -->
-                        </tbody>
-                    </table>
-
-                    <div style="background: var(--surface-color); padding: 1.5rem; border-radius: 8px; border: 1px solid var(--border-color); margin-top: 1.5rem;">
-                        <h3 style="color: var(--primary-color); margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">RUMUSAN PD PENTADBIRAN</h3>
-
-                        <div class="form-group">
-                            <label>1. Kekuatan:</label>
-                            <textarea id="kekuatanPDVal" rows="3" placeholder="Nyatakan kekuatan pelaksanaan PB kursus ini..."></textarea>
-                        </div>
-
-                        <div class="form-group">
-                            <label>2. Kelemahan:</label>
-                            <textarea id="kelemahanPDVal" rows="3" placeholder="Nyatakan kelemahan yang ditemui (jika ada)..."></textarea>
-                        </div>
-
-                        <div class="form-group">
-                            <label>3. Cadangan Penambahbaikan:</label>
-                            <textarea id="cadanganPDVal" rows="3" placeholder="Nyatakan cadangan penambahbaikan..."></textarea>
-                        </div>
-
-                        <div class="form-group" style="background: var(--warning-bg); padding: 15px; border-radius: 8px; border: 1px solid var(--warning-text); margin-top: 1rem;">
-                            <label style="color: var(--warning-text);">Perakuan Final Panel Audit:</label>
-                            <select id="perakuanPDVal" style="width: 100%; padding: 10px; margin-top: 5px; border-color: var(--warning-text);" required>
-                                <option value="[ / ] PATUH - Diluluskan tanpa syarat.">[ / ] PATUH - Diluluskan tanpa syarat.</option>
-                                <option value="[ / ] PATUH BERSYARAT - Diluluskan tertakluk pembetulan." selected>[ / ] PATUH BERSYARAT - Diluluskan tertakluk pembetulan.</option>
-                                <option value="[ / ] TIDAK PATUH - Perlu digubal semula dan diaudit semula.">[ / ] TIDAK PATUH - Perlu digubal semula dan diaudit semula.</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <button type="button" class="btn btn-cetak" style="margin-top: 1.5rem; padding: 1rem; width: 100%; background: #64748b; color: white; margin-bottom: 0.8rem;" onclick="cetakBorangVerifikasi()">🖨️ Cetak / Simpan sebagai PDF</button>
-
-                    <button type="submit" class="btn btn-primary" style="margin-top: 0; padding: 1rem;" id="btnSimpanChecklist">Sahkan & Simpan Verifikasi Pentadbiran</button>
-                </form>
-            </div>
-        </div>
+    <h2 style="margin-top:16px">Pautan dokumen (Google Drive)</h2>
+    <div id="medanDokumen" class="grid2"></div>
+    <div id="medanModerasi" class="grid3 tersembunyi" style="margin-top:10px">
+      <div><label for="tarikhTaklimat">Tarikh taklimat PB</label><input type="text" id="tarikhTaklimat"></div>
+      <div><label for="tarikhAkhir">Tarikh akhir verifikasi</label><input type="text" id="tarikhAkhir"></div>
     </div>
+  </section>
 
-    <!-- MODAL 3: TANDA DOKUMEN (ANOTASI PDF SATU WARNA) - SAIZ PENUH -->
-    <div class="modal-overlay" id="markModal">
-        <div class="modal-box">
-            <div class="modal-header">
-                <h2 id="markModalTitle">Tanda Dokumen</h2>
-                <div class="modal-header-actions">
-                    <button class="btn-action" id="btnCetakTanda" style="display:none; background: rgba(100,116,139,0.15); color:#475569; border-color:#475569;" onclick="cetakDokumenBertanda()">🖨️ Cetak Dokumen Bertanda</button>
-                    <button class="close-btn" onclick="tutupModal('markModal')">&times;</button>
-                </div>
-            </div>
-            <div class="modal-body">
-                <div class="pin-overlay" id="markPinOverlay">
-                    <div class="pin-box">
-                        <h3 style="color: var(--primary-color); margin-bottom: 10px;">🔐 Akses Tanda Dokumen</h3>
-                        <p style="font-size: 0.9rem; color: var(--text-secondary);">Sila masukkan Kunci Rahsia (PIN Kursus) yang sama seperti akses Laporan PD untuk membuka dokumen bagi ditanda.</p>
-                        <input type="password" id="markInputPIN" autocomplete="new-password" placeholder="Masukkan PIN Kursus" onkeypress="if(event.key === 'Enter') mintaAksesTanda()">
-                        <input type="hidden" id="markKodKursusSemasa">
-                        <button class="btn btn-primary" style="width:100%" onclick="mintaAksesTanda()" id="btnMarkSemakPIN">Sahkan Identiti</button>
-                    </div>
-                </div>
-
-                <div id="markContentArea" style="display:none;">
-                    <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.8rem;">Pilih dokumen yang ingin ditanda:</p>
-                    <div id="markDocSelector" style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:1.2rem;"></div>
-
-                    <div id="markViewerArea" style="display:none;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; background:var(--surface-color); padding:0.8rem 1rem; border-radius:8px; border:1px solid var(--border-color); margin-bottom:0.8rem; flex-wrap:wrap; gap:0.5rem;">
-                            <button class="btn-action" onclick="tukarHalamanTanda(-1)">← Sebelum</button>
-                            <span style="font-size:0.85rem; font-weight:600;">Muka Surat <span id="markHalamanSemasa">-</span> / <span id="markJumlahHalaman">-</span></span>
-                            <button class="btn-action" onclick="tukarHalamanTanda(1)">Seterusnya →</button>
-                        </div>
-                        <div style="display:flex; gap:0.6rem; margin-bottom:0.8rem; flex-wrap:wrap; align-items:center;">
-                            <button class="btn-action" id="btnTogglePadamTanda" onclick="togolModePadamTanda()">🩹 Mod: Lukis</button>
-                            <button class="btn-action" onclick="padamLakaranHalamanTanda()">🧹 Padam Semua Lakaran Halaman Ini</button>
-                            <button class="btn btn-primary" style="padding:0.5rem 1.2rem;" onclick="simpanAnotasiTanda()" id="btnSimpanTanda">💾 Simpan Tanda</button>
-                            <span style="font-size:0.75rem; color:var(--text-secondary); display:flex; align-items:center; gap:4px;">Pen: <span style="display:inline-block;width:12px;height:12px;background:#dc2626;border-radius:50%;"></span> Merah (tetap)</span>
-                        </div>
-                        <p style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.6rem;">💡 Guna <strong>"🩹 Mod: Padam"</strong> untuk memadam sebahagian contengan sahaja (seperti pemadam), atau <strong>"🧹 Padam Semua"</strong> untuk kosongkan keseluruhan halaman.</p>
-                        <div style="width:100%; overflow:auto; text-align:center; background:#e5e7eb; border-radius:8px; padding:1rem;">
-                            <div class="mark-canvas-wrapper" id="markCanvasWrapper">
-                                <canvas id="markCanvasBg"></canvas>
-                                <canvas id="markCanvasInk"></canvas>
-                            </div>
-                        </div>
-
-                        <div class="mark-comment-box">
-                            <div class="komen-label-row">
-                                <span>✏️ Catatan Komen — Muka Surat <span id="markKomenHalamanLabel">-</span></span>
-                                <button class="btn-action" type="button" onclick="simpanKomenHalamanTanda()" style="margin:0;">Simpan Catatan Ini</button>
-                            </div>
-                            <textarea id="markKomenInput" rows="4" placeholder="Tulis catatan/komen untuk muka surat ini..."></textarea>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+  <!-- 2. KUNCI API -->
+  <section class="kad">
+    <h2>2. Penyedia AI dan kunci API (kunci dimasukkan setiap kali guna)</h2>
+    <div class="grid3">
+      <div>
+        <label for="penyedia">Penyedia AI</label>
+        <select id="penyedia">
+          <option value="openai">TokenRouter / API serasi OpenAI</option>
+          <option value="gemini">Google Gemini</option>
+        </select>
+      </div>
+      <div id="medanBaseUrl">
+        <label for="baseUrl">Base URL</label>
+        <input type="text" id="baseUrl" spellcheck="false">
+      </div>
+      <div>
+        <label for="model">Model</label>
+        <input type="text" id="model" spellcheck="false">
+      </div>
     </div>
-
-    <div id="toast-container"></div>
-
-    <!-- KAWASAN CETAK DOKUMEN BERTANDA (SAIZ PENUH A4, DIJANA SEMASA CETAK SAHAJA) -->
-    <div id="markPrintContainer"></div>
-
-    <script>
-        const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx5WoMIIN1PRLLMbjPTqsl5xhosrbBrgbrnsclgic8TXhfHpeSkU6spI-Y2fy6Qnd0p/exec";
-        let fasaAktif = 1;
-        let senaraiFasa1 = [], senaraiFasa2 = [];
-        let kodSemasa = "";
-
-        const soalanFasa1 = [
-            { id: 1, soalan: "Adakah pensyarah menerima arahan tentang pelaksanaan PB daripada KJA / JK Kecemerlangan Akademik / KU / Penyelaras PB?", opsi: ["Menerima arahan yang sangat jelas tentang pelaksanaan PB", "Menerima arahan yang jelas tentang pelaksanaan PB", "Menerima arahan yang agak jelas tentang pelaksanaan PB", "Menerima arahan yang kurang jelas tentang pelaksanaan PB", "Tidak menerima arahan tentang pelaksanaan PB"] },
-            { id: 2, soalan: "Adakah pensyarah menggunakan MK yang terkini?", opsi: ["Ya", "Tidak"] },
-            { id: 3, soalan: "Adakah Jadual Spesifikasi Tugasan (JST) disediakan dengan sempurna?", opsi: ["JST disediakan mengikut format yang ditetapkan sepenuhnya.", "JST yang disediakan kurang menepati format yang ditetapkan.", "JST yang disediakan tidak menepati format yang ditetapkan.", "Tidak menyediakan JST."] },
-            { id: 4, soalan: "Adakah tempoh pelaksanaan PB selaras dengan MK?", opsi: ["Pengiraan dan penetapan tempoh pelaksanaan PB adalah selaras dengan MK terkini.", "Pengiraan dan penetapan tempoh pelaksanaan PB tidak mengikut formula yang betul.", "Kesilapan pengiraan dan penetapan tempoh pelaksanaan PB kerana mengambil kira cuti semester semasa.", "Kesilapan pengiraan dan penetapan tempoh pelaksanaan PB kerana mengambil kira cuti hari Ahad/Jumaat."] },
-            { id: 5, soalan: "Adakah penetapan tempoh menjawab soalan PB telah mengambil kira jenis soalan dan anggaran peruntukan masa BPP terkini?", opsi: ["YA", "TIDAK"] },
-            { id: 6, soalan: "Adakah Jam Pembelajaran Pelajar (JPP) sejajar dengan pemetaan Hasil Pembelajaran Kursus (HPK) dalam MK?", opsi: ["YA", "Tidak"] },
-            { id: 7, soalan: "Adakah Hasil Pembelajaran Kursus (HPK) sejajar dengan pemetaan hasil pembelajaran program (HPP/HP) dan pentaksiran dalam MK?", opsi: ["YA", "TIDAK"] },
-            { id: 8, soalan: "Adakah Objektif PB menepati HPK yang ditetapkan dalam MK?", opsi: ["Objektif PB menepati HPK yang telah ditetapkan dalam MK.", "Objektif PB sukar diukur.", "Objektif PB sukar dicapai.", "Objektif PB adalah tidak relevan.", "Objektif PB tidak mencatat had masa.", "Objektif PB disalin semula daripada HPK.", "Objektif PB yang dinyatakan adalah terlalu umum.", "Objektif PB tidak menepati aras domain yang tercatat dalam HPK."] },
-            { id: 9, soalan: "Adakah wajaran markah tugasan selaras dengan wajaran yang ditetapkan dalam MK?", opsi: ["Wajaran markah tugasan adalah selaras dengan wajaran yang ditetapkan dalam MK.", "Wajaran markah adalah berbeza dengan wajaran yang ditetapkan dalam MK.", "Wajaran markah tidak diasingkan mengikut HPP/HP (satu HPK yang menilai lebih dari satu HPP/HP)."] },
-            { id: 10, soalan: "Adakah aspek/kriteria penilaian dinyatakan dengan jelas untuk mentaksir tugasan yang diberikan?", opsi: ["Aspek/ Kriteria penilaian dinyatakan dengan jelas untuk mentaksir tugasan yang diberikan.", "Aspek/Kriteria penilaian dinyatakan secara umum.", "Aspek/Kriteria penilaian yang dinyatakan tidak selaras dengan rubrik pemarkahan.", "Aspek/Kriteria penilaian yang dinyatakan tidak sejajar dengan domain pembelajaran/ hasil pembelajaran/ kemahiran insaniah."] },
-            { id: 11, soalan: "Adakah elemen rangsangan/stimulus yang digunakan dalam tugasan PB adalah sesuai?", opsi: ["Rangsangan/stimulus yang digunakan adalah sangat sesuai dengan soalan tugasan PB.", "Rangsangan/ stimulus tidak berfungsi.", "Rangsangan/ stimulus tidak jelas dan mengelirukan.", "Rangsangan/stimulus tidak sesuai dengan soalan tugasan PB.", "Rangsangan/stimulus tidak disediakan bagi soalan tugasan PB.", "Tidak Berkenaan"] },
-            { id: 12, soalan: "Adakah elemen rangsangan/stimulus yang digunakan dalam tugasan PB adalah terkini?", opsi: ["Elemen rangsangan/stimulus yang digunakan adalah terkini (kurang dari 5 tahun).", "Elemen rangsangan/stimulus yang digunakan adalah lama (melebihi dari 5 tahun).", "Tidak Berkenaan"] },
-            { id: 13, soalan: "Adakah aras soalan tugasan PB menepati dengan keperluan HPK yang dinyatakan dalam MK?", opsi: ["Aras soalan tugasan PB menepati dengan keperluan HPK yang dinyatakan dalam MK.", "Penggunaan dua kata kerja eksplisit dalam satu soalan tugasan PB.", "Penggunaan kata kerja eksplisit yang tidak menepati dengan aras soalan tugasan PB.", "Aras soalan tugasan PB adalah rendah berbanding keperluan HPK yang dinyatakan dalam MK.", "Aras soalan tugasan PB adalah tinggi berbanding keperluan HPK yang dinyatakan dalam MK."] },
-            { id: 14, soalan: "Adakah soalan tugasan mempunyai Arahan Pelaksanaan yang jelas?", opsi: ["Secara keseluruhan arahan pelaksanaan tugasan dinyatakan dengan jelas.", "Secara keseluruhan arahan pelaksanaan tugasan tidak jelas/ mengelirukan."] },
-            { id: 15, soalan: "Adakah amaran plagiat dinyatakan dalam arahan pelaksanaan soalan tugasan?", opsi: ["Amaran plagiat dinyatakan dengan jelas.", "Amaran plagiat tidak dinyatakan."] },
-            { id: 16, soalan: "Adakah format penulisan sumber rujukan dinyatakan dalam arahan pelaksanaan soalan tugasan?", opsi: ["Arahan penulisan sumber rujukan mengikut format terkini dinyatakan dengan jelas.", "Tiada arahan penulisan sumber rujukan mengikut format terkini dinyatakan."] },
-            { id: 17, soalan: "Adakah garis panduan/cara menghantar tugasan PB dinyatakan dalam arahan pelaksanaan soalan tugasan?", opsi: ["Garis panduan/cara menghantar tugasan PB dinyatakan dengan jelas.", "Tiada garis panduan/cara menghantar tugasan PB dinyatakan dengan jelas.", "Garis panduan/cara menghantar tugasan PB yang dinyatakan adalah kurang jelas/ mengelirukan"] },
-            { id: 18, soalan: "Adakah Soalan tugasan mempunyai unsur KPPB (The Big Idea, EQ, 6C, 3E & 3R)?", opsi: ["Ya", "Tidak"] },
-            { id: 19, soalan: "Adakah tugasan yang disediakan mencapai KBAT seperti yang dinyatakan dalam HPK (C3 dan ke atas)?", opsi: ["Ya", "Tidak"] },
-            { id: 20, soalan: "Adakah domain kognitif yang dinyatakan dalam HPK diuji dalam tugasan?", opsi: ["Ya", "Tidak", "Tidak Berkenaan"] },
-            { id: 21, soalan: "Adakah domain afektif yang dinyatakan dalam HPK diuji dalam tugasan?", opsi: ["Ya", "Tidak", "Tidak Berkenaan"] },
-            { id: 22, soalan: "Adakah domain psikomotor yang dinyatakan dalam HPK diuji dalam tugasan?", opsi: ["Ya", "Tidak", "Tidak Berkenaan"] },
-            { id: 23, soalan: "Adakah kemahiran insaniah yang dinyatakan dalam HPK diuji dalam tugasan?", opsi: ["Ya", "Tidak", "Tidak Berkenaan"] },
-            { id: 24, soalan: "Adakah soalan tugasan telah disemak oleh Pakar Bidang (SME) menggunakan Borang Senarai Semak SME?", opsi: ["Ya", "Tidak"] },
-            { id: 25, soalan: "Adakah Ketua Jabatan telah menandatangani Borang Laporan Pelaksanaan Pembentangan dan Pemurnian PB?", opsi: ["Ya", "Tidak"] },
-            { id: 26, soalan: "Adakah Rubrik pemarkahan holistik/analitik yang disediakan selari dengan JST dan soalan tugasan?", opsi: ["Rubrik pemarkahan holistik / analitik yang disediakan adalah selari dengan JST dan soalan tugasan.", "Julat skor yang disediakan tidak tepat.", "Wajaran markah tidak selari dengan MK.", "Bullet library tidak digunakan dalam deskriptor.", "Pembahagian markah tidak selari dengan HPP/HP.", "Kesalahan dalam melabel tahap rubrik pemarkahan.", "Elemen KPPB tidak dijelmakan dalam rubrik pemarkahan.", "Aspek/Kriteria penilaian JST tidak selari dengan rubrik pemarkahan."] },
-            { id: 27, soalan: "Adakah skema pemarkahan/rubrik yang disediakan dengan kriteria/deskriptor dapat mengukur domain kognitif?", opsi: ["Kriteria/deskriptor dapat menilai aras domain kognitif dengan tepat.", "Tidak Berkenaan.", "Kriteria/deskriptor terlalu umum.", "Kriteria/deskriptor tidak disediakan.", "Kriteria/deskriptor tidak menjurus kepada soalan tugasan PB.", "Kriteria/deskriptor tidak menilai aras domain kognitif dengan tepat."] },
-            { id: 28, soalan: "Adakah skema pemarkahan/rubrik yang disediakan dengan kriteria/deskriptor dapat mengukur domain psikomotor?", opsi: ["Kriteria/deskriptor dapat menilai aras domain psikomotor dengan tepat.", "Tidak Berkenaan.", "Kriteria/deskriptor terlalu umum.", "Kriteria/deskriptor tidak disediakan.", "Kriteria/deskriptor tidak menjurus kepada soalan tugasan PB.", "Kriteria/deskriptor tidak menilai aras domain psikomotor dengan tepat."] },
-            { id: 29, soalan: "Adakah skema pemarkahan/rubrik yang disediakan dengan kriteria/deskriptor dapat mengukur domain afektif?", opsi: ["Kriteria/deskriptor dapat menilai aras domain afektif dengan tepat.", "Tidak Berkenaan.", "Kriteria/deskriptor terlalu umum.", "Kriteria/deskriptor tidak disediakan.", "Kriteria/deskriptor tidak menjurus kepada soalan tugasan PB.", "Kriteria/deskriptor tidak menilai aras domain afektif dengan tepat."] },
-            { id: 30, soalan: "Adakah skema pemarkahan/rubrik yang disediakan dengan kriteria/deskriptor dapat mengukur Kemahiran insaniah?", opsi: ["Kriteria/deskriptor dapat menilai aras kemahiran insaniah dengan tepat.", "Tidak Berkenaan.", "Kriteria/deskriptor terlalu umum.", "Kriteria/deskriptor tidak disediakan.", "Kriteria/deskriptor tidak menjurus kepada soalan tugasan PB.", "Kriteria/deskriptor tidak menilai aras kemahiran insaniah dengan tepat."] },
-            { id: 31, soalan: "Adakah skema pemarkahan/rubrik yang disediakan dengan kriteria/deskriptor dapat mengukur Value Based Education (VBE)?", opsi: ["Kriteria/deskriptor dapat menilai aras kemahiran insaniah dengan tepat.", "Tidak Berkenaan.", "Kriteria/deskriptor terlalu umum.", "Kriteria/deskriptor tidak disediakan.", "Kriteria/deskriptor tidak menjurus kepada soalan tugasan PB.", "Kriteria/deskriptor tidak menilai aras kemahiran insaniah dengan tepat."] }
-        ];
-
-        const soalanFasa2 = [
-            { id: 1, soalan: "Adakah pelajar menerima arahan tentang pentaksiran berterusan (PB) daripada pensyarah.", opsi: ["Ya", "Tidak"] },
-            { id: 2, soalan: "Adakah pemilihan sampel dan penyelarasan skema pemarkahan dan rubrik telah dilaksanakan? (sekiranya 2 atau lebih pemeriksa).", opsi: ["Telah dilaksanakan.", "Tidak dilaksanakan.", "Tidak berkenaan (hanya seorang pemeriksa)."] },
-            { id: 3, soalan: "Adakah tugasan PB disemak oleh pensyarah berdasarkan skema pemarkahan dan rubrik yang disediakan?", opsi: ["YA", "TIDAK"] },
-            { id: 4, soalan: "Adakah pemeriksa memberi maklum balas dalam hasil tugasan pelajar?", opsi: ["Memberi maklum balas yang konstruktif dalam hasil tugasan pelajar.", "Maklum balas diberikan pada beberapa muka surat sahaja.", "Tiada maklum balas pada hasil tugasan pelajar.", "Memberi maklum balas yang tidak konstruktif", "Maklum balas tidak menepati rubrik pemarkahan.", "Memberi maklum balas yang terlalu ringkas secara berulang kali."] },
-            { id: 5, soalan: "Adakah terdapat bukti pemeriksa memberi maklum balas kepada pelajar secara individu/kumpulan?", opsi: ["Terdapat tandatangan pelajar pada ruang/borang yang disediakan sebagai bukti pelajar menerima maklum balas daripada pemeriksa.", "Tiada bukti pemeriksa memberi maklum balas kepada pelajar."] },
-            { id: 6, soalan: "Adakah Borang Rekod Penyelarasan Markah Pentaksiran Berterusan (BRPMPB) sebelum pemeriksaan diisi dengan lengkap?", opsi: ["YA", "Tidak", "Tidak Berkenaan"] },
-            { id: 7, soalan: "Adakah pemilihan sampel hasil tugasan mengikut bilangan pemeriksa yang ditetapkan dalam BPP IPGM terkini?", opsi: ["Pemilihan sampel hasil tugasan adalah mengikut bilangan pemeriksa seperti yang ditetapkan dalam BPP IPGM yang terkini.", "Tidak memilih sampel hasil tugasan dari setiap pemeriksa.", "Tidak Berkenaan"] },
-            { id: 8, soalan: "Adakah pemeriksa menggunakan warna pen yang BETUL semasa proses moderasi markah PB dilaksanakan?", opsi: ["Ya", "Tidak", "Tidak Berkenaan"] },
-            { id: 9, soalan: "Adakah Ketua Pemeriksa mengisi markah sampel dalam Borang Moderasi (LAM-PT-04-02) selepas tamat proses moderasi?", opsi: ["Borang Moderasi Pentaksiran Berterusan telah diisi dengan lengkap.", "Tidak mengisi markah sampel dalam Borang Moderasi Pentaksiran Berterusan.", "Borang Moderasi Pentaksiran Berterusan tidak diisi dengan lengkap.", "Borang Moderasi Pentaksiran Berterusan telah diisi dengan lengkap. Pemindahan markah dalam Borang LAM-PT-04-02 tidak tepat.", "Tidak Berkenaan."] },
-            { id: 10, soalan: "Adakah KP telah memilih 9 tugasan (3 tinggi, 3 sederhana, 3 rendah) ATAU 1 sampel/pemeriksa sekiranya >9 pemeriksa?", opsi: ["Ketua Pemeriksa telah memilih sampel tugasan seperti ketetapan dalam BPP terkini.", "Pemilihan bilangan tugasan adalah tidak tepat.", "Sampel yang dipilih tidak mewakili semua pemeriksa/Ketua Pemeriksa."] },
-            { id: 11, soalan: "Adakah markah persetujuan skrip amat cemerlang dinyatakan dengan jelas?", opsi: ["Markah persetujuan skrip amat cemerlang dinyatakan dengan jelas di muka hadapan dengan menggunakan pen hijau.", "Markah persetujuan bagi skrip amat cemerlang tidak dinyatakan dengan jelas.", "Tidak berkenaan."] },
-            { id: 12, soalan: "Adakah Borang Markah PB (LAM-PT-04-01) diisi lengkap dan tepat oleh KP/pemeriksa dan disemak oleh KJA?", opsi: ["Borang LAM-PT-04-01 telah diisi oleh KP/pemeriksa dan disahkan oleh KJA.", "Borang LAM-PT-04-01 telah diisi oleh KP/pemeriksa tetapi tidak disahkan oleh KJA.", "Borang LAM-PT-04-01 tiada pembahagian HPP/HP mengikut MK.", "Markah dalam Borang LAM-PT-04-01 tidak diisi kepada satu tempat perpuluhan."] },
-            { id: 13, soalan: "Adakah Borang Moderasi (LAM-PT-04-02) diisi oleh panel moderasi dan disahkan oleh Ketua Pemeriksa?", opsi: ["Borang Moderasi (LAM-PT-04-02) telah diisi oleh panel moderasi dan disahkan oleh Ketua Pemeriksa.", "Panel Moderasi tidak mengisi Borang Moderasi (LAM-PT-04-02).", "Tidak Berkenaan."] },
-            { id: 14, soalan: "Adakah pemeriksa memberi justifikasi dalam Borang Laporan Panel Pemeriksa PB (LAM PT-04-03) bagi taburan markah PB?", opsi: ["Ya", "Tidak"] },
-            { id: 15, soalan: "Adakah Borang Laporan Kes Gagal/Amat Cemerlang (LAM-PT-04-04) diisi oleh pemeriksa dan disahkan oleh KP?", opsi: ["Borang LAM-PT-04-04 telah diisi oleh pemeriksa dan disahkan oleh KP.", "Borang LAM-PT-04-04 telah diisi oleh pemeriksa tetapi tidak disahkan oleh KP.", "Borang LAM-PT-04-04 tidak disediakan.", "Tidak berkenaan."] },
-            { id: 16, soalan: "Adakah taburan markah PB merentasi tiga gred dan dua kategori gred (Cth: A, A- dan B) dan tidak terlalu pencong?", opsi: ["Ya", "Tidak"] }
-        ];
-
-        function padamLoader() {
-            const loader = document.getElementById('loader');
-            if (loader) {
-                loader.classList.add('hidden');
-            }
-        }
-
-        window.addEventListener('load', () => {
-            muatTarikData();
-        });
-
-        const themeToggle = document.getElementById('themeToggle');
-        themeToggle.addEventListener('click', () => {
-            document.body.classList.toggle('dark-mode');
-            themeToggle.innerText = document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
-        });
-
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            toast.className = `toast ${type}`;
-            toast.innerHTML = type === 'success' ? `✅ ${message}` : `❌ ${message}`;
-            container.appendChild(toast);
-            setTimeout(() => toast.classList.add('show'), 10);
-            setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 400); }, 4000);
-        }
-
-        function toggleFAQ(button) {
-            const faqItem = button.parentElement;
-            const isActive = faqItem.classList.contains('active');
-            document.querySelectorAll('.faq-item').forEach(item => item.classList.remove('active'));
-            if (!isActive) faqItem.classList.add('active');
-        }
-
-        function tukarFasa(fasa) {
-            fasaAktif = fasa;
-            document.getElementById('btnTab1').classList.toggle('active', fasa === 1);
-            document.getElementById('btnTab2').classList.toggle('active', fasa === 2);
-            document.getElementById('seksyenFasa1').style.display = (fasa === 1) ? 'block' : 'none';
-            document.getElementById('seksyenFasa2').style.display = (fasa === 2) ? 'block' : 'none';
-            paparkanJadual(fasa === 1 ? senaraiFasa1 : senaraiFasa2);
-        }
-
-        let checklistAdaPerubahanBelumSimpan = false;
-
-        function bukaBorangChecklistPD(kod) {
-            kodSemasa = kod;
-            checklistAdaPerubahanBelumSimpan = false;
-            document.getElementById('checklistTitle').innerText = `Borang Verifikasi Penjaminan Kualiti PD (Admin) : ${kod} (Fasa ${fasaAktif})`;
-            document.getElementById('pinInputAdminPD').value = "";
-            document.getElementById('kekuatanPDVal').value = "";
-            document.getElementById('kelemahanPDVal').value = "";
-            document.getElementById('cadanganPDVal').value = "";
-            document.getElementById('statusDataTersimpan').style.display = "none";
-
-            const tbody = document.getElementById('checklistTableBody');
-            tbody.innerHTML = "";
-
-            const listSoalan = (fasaAktif === 1) ? soalanFasa1 : soalanFasa2;
-            listSoalan.forEach((item, idx) => {
-                let optionsHTML = `<option value="">-- Sila Pilih Status --</option>`;
-                item.opsi.forEach(opt => {
-                    optionsHTML += `<option value="${opt}">${opt}</option>`;
-                });
-
-                tbody.innerHTML += `
-                    <tr id="row_item_${idx}">
-                        <td style="text-align: center; font-weight: bold;">${item.id}</td>
-                        <td><strong>${item.soalan}</strong></td>
-                        <td>
-                            <select id="select_status_${idx}" style="padding:6px; font-size:0.85rem;">
-                                ${optionsHTML}
-                            </select>
-                        </td>
-                        <td><input type="text" id="catatan_${idx}" placeholder="Catatan audit..." style="padding:6px;"></td>
-                    </tr>
-                `;
-            });
-
-            // Kesan sebarang perubahan pada borang supaya boleh beri amaran jika ditutup tanpa disimpan
-            document.querySelectorAll('#checklistTableBody select, #checklistTableBody input, #kekuatanPDVal, #kelemahanPDVal, #cadanganPDVal, #perakuanPDVal')
-                .forEach(el => el.addEventListener('input', () => { checklistAdaPerubahanBelumSimpan = true; }));
-            document.querySelectorAll('#checklistTableBody select, #perakuanPDVal')
-                .forEach(el => el.addEventListener('change', () => { checklistAdaPerubahanBelumSimpan = true; }));
-
-            document.getElementById('checklistModal').classList.add('active');
-            document.body.style.overflow = 'hidden';
-        }
-
-        // Muat semula jawapan yang pernah disimpan sebelum ini (jika ada), supaya borang
-        // TIDAK sentiasa kosong setiap kali dibuka semula selepas pernah diisi & disimpan.
-        async function muatDataTersimpanVerifikasi() {
-            const adminPin = document.getElementById('pinInputAdminPD').value.trim();
-            const statusEl = document.getElementById('statusDataTersimpan');
-            const btn = document.getElementById('btnMuatDataTersimpan');
-
-            if (!adminPin && !(localStorage.getItem("pd_admin_aktif") === "1" && localStorage.getItem("pd_admin_token"))) {
-                showToast("Sila log masuk Admin atau masukkan Kunci Pentadbiran dahulu.", "error");
-                return;
-            }
-
-            btn.innerText = "Memuatkan...";
-            btn.disabled = true;
-            statusEl.style.display = "none";
-
-            try {
-                const payload = { action: "bacaDataMentahVerifikasi", fasa: fasaAktif, kodKursus: kodSemasa, tokenSesi: localStorage.getItem("pd_admin_token") || "" };
-                const response = await fetch(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
-                const result = await response.json();
-
-                if (result.status !== "success") {
-                    showToast(result.mesej, "error");
-                    return;
-                }
-
-                if (!result.dataMentah || result.dataMentah.trim() === "") {
-                    statusEl.innerText = "ℹ️ Belum ada jawapan tersimpan sebelum ini untuk kursus ini — borang kekal kosong.";
-                    statusEl.style.color = "var(--text-secondary)";
-                    statusEl.style.display = "block";
-                    showToast("Tiada data tersimpan sebelum ini untuk kursus ini.", "success");
-                    return;
-                }
-
-                let dataLama;
-                try {
-                    dataLama = JSON.parse(result.dataMentah);
-                } catch (eParse) {
-                    showToast("Data tersimpan tidak dapat dibaca (format tidak sah).", "error");
-                    return;
-                }
-
-                const listSoalan = (fasaAktif === 1) ? soalanFasa1 : soalanFasa2;
-                (dataLama.senaraiSemak || []).forEach((item, idx) => {
-                    if (idx >= listSoalan.length) return;
-                    const selectEl = document.getElementById(`select_status_${idx}`);
-                    const catatanEl = document.getElementById(`catatan_${idx}`);
-                    if (selectEl && item.status) selectEl.value = item.status;
-                    if (catatanEl && item.catatan) catatanEl.value = item.catatan;
-                });
-
-                document.getElementById('kekuatanPDVal').value = dataLama.kekuatan || "";
-                document.getElementById('kelemahanPDVal').value = dataLama.kelemahan || "";
-                document.getElementById('cadanganPDVal').value = dataLama.cadangan || "";
-                if (dataLama.perakuanFinal) {
-                    document.getElementById('perakuanPDVal').value = dataLama.perakuanFinal;
-                }
-
-                checklistAdaPerubahanBelumSimpan = false;
-
-                const tarikhSimpan = dataLama.tarikhSimpan ? new Date(dataLama.tarikhSimpan).toLocaleString('ms-MY') : "-";
-                statusEl.innerText = "✅ Jawapan tersimpan sebelum ini (" + tarikhSimpan + ") berjaya dimuat semula. Anda boleh sunting dan simpan semula.";
-                statusEl.style.color = "var(--success-text)";
-                statusEl.style.display = "block";
-                showToast("Data tersimpan berjaya dimuat semula ke borang.", "success");
-            } catch (err) {
-                showToast("Ralat pelayan: " + err.message, "error");
-            } finally {
-                btn.innerText = "📥 Muat Data Tersimpan";
-                btn.disabled = false;
-            }
-        }
-
-        // Amaran sebelum menutup borang jika ada perubahan yang belum disimpan ke pelayan
-        function mintaTutupChecklistModal() {
-            if (checklistAdaPerubahanBelumSimpan) {
-                const teruskan = confirm("Anda ada jawapan/perubahan yang BELUM disimpan pada borang ini.\n\nJika anda tutup sekarang, semua jawapan tersebut akan HILANG (tidak tersimpan ke pelayan).\n\nTekan 'OK' untuk tetap tutup tanpa simpan, atau 'Cancel' untuk kembali dan simpan dahulu.");
-                if (!teruskan) return;
-            }
-            tutupModal('checklistModal');
-        }
-
-        document.getElementById('formChecklistPD').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const adminPin = document.getElementById('pinInputAdminPD').value.trim();
-            const adaTokenAdmin = localStorage.getItem("pd_admin_aktif") === "1" && !!localStorage.getItem("pd_admin_token");
-            if (!adminPin && !adaTokenAdmin) return showToast("Sila log masuk Admin atau masukkan Kunci Pentadbiran!", "error");
-
-            const listSoalan = (fasaAktif === 1) ? soalanFasa1 : soalanFasa2;
-            let itemBelumDitanda = [];
-
-            listSoalan.forEach((item, idx) => {
-                const selectElem = document.getElementById(`select_status_${idx}`);
-                const rowElem = document.getElementById(`row_item_${idx}`);
-
-                if (!selectElem || !selectElem.value) {
-                    itemBelumDitanda.push(item.id);
-                    if (rowElem) rowElem.classList.add('item-unselected');
-                } else {
-                    if (rowElem) rowElem.classList.remove('item-unselected');
-                }
-            });
-
-            if (itemBelumDitanda.length > 0) {
-                showToast(`Ralat: Sila pilih jawapan bagi Soalan Bil: ${itemBelumDitanda.join(', ')}`, "error");
-                return;
-            }
-
-            const btnSimpan = document.getElementById('btnSimpanChecklist');
-            btnSimpan.innerText = "Menyimpan Verifikasi Pentadbiran...";
-            btnSimpan.disabled = true;
-
-            const senaraiSemakData = [];
-            listSoalan.forEach((item, idx) => {
-                const statusVal = document.getElementById(`select_status_${idx}`).value;
-                const catatanVal = document.getElementById(`catatan_${idx}`).value.trim();
-                senaraiSemakData.push({ perkara: item.soalan, status: statusVal, catatan: catatanVal });
-            });
-
-            const payload = {
-                action: "simpanVerifikasiPD",
-                fasa: fasaAktif,
-                kodKursus: kodSemasa,
-                tokenSesi: localStorage.getItem("pd_admin_token") || "",
-                adminPin: adminPin,
-                senaraiSemak: senaraiSemakData,
-                kekuatan: document.getElementById('kekuatanPDVal').value.trim(),
-                kelemahan: document.getElementById('kelemahanPDVal').value.trim(),
-                cadangan: document.getElementById('cadanganPDVal').value.trim(),
-                perakuanFinal: document.getElementById('perakuanPDVal').value
-            };
-
-            try {
-                const response = await fetch(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
-                const result = await response.json();
-
-                if (result.status === "success") {
-                    showToast(result.mesej, "success");
-                    checklistAdaPerubahanBelumSimpan = false;
-                    tutupModal('checklistModal');
-                    muatTarikData();
-                } else {
-                    showToast(result.mesej, "error");
-                }
-            } catch (err) {
-                showToast("Ralat pelayan: " + err.message, "error");
-            } finally {
-                btnSimpan.innerText = "Sahkan & Simpan Verifikasi Pentadbiran";
-                btnSimpan.disabled = false;
-            }
-        });
-
-        // ====== FUNGSI CETAK / SIMPAN PDF ======
-        function cetakBorangVerifikasi() {
-            window.print();
-        }
-
-        function cetakLaporanPD() {
-            window.print();
-        }
-
-        function bukaPromptKeselamatan(kodKursus) {
-            document.getElementById('kodKursusSemasa').value = kodKursus;
-            document.getElementById('inputSemakPIN').value = "";
-            document.getElementById('modalTitle').innerText = "Akses Keselamatan Laporan PD (Cell M): " + kodKursus;
-
-            document.getElementById('btnCetakLaporan').style.display = "none";
-            document.getElementById('pinOverlay').style.display = "flex";
-            document.getElementById('modalReportBody').style.display = "none";
-            document.getElementById('reportModal').classList.add('active');
-            document.body.style.overflow = 'hidden';
-
-            // Admin log masuk: terus buka laporan tanpa minta PIN
-            if (localStorage.getItem("pd_admin_aktif") === "1" && localStorage.getItem("pd_admin_token")) {
-                mintaAksesLaporan();
-                return;
-            }
-            setTimeout(() => document.getElementById('inputSemakPIN').focus(), 100);
-        }
-
-        function tutupModal(id) {
-            document.getElementById(id).classList.remove('active');
-            document.body.style.overflow = 'auto';
-        }
-
-        async function mintaAksesLaporan() {
-            // Akses dua lapis: pensyarah guna PIN Kursus; pentadbir boleh (pilihan) masukkan
-            // Kunci Pentadbiran untuk akses terus tanpa PIN kursus.
-            // Admin yang sudah log masuk -> token sesi dihantar, TIDAK perlu PIN.
-            // Pensyarah -> taip PIN Kursus (Kunci Rahsia semasa muat naik) dalam kotak modal.
-            const tokenSesi = (localStorage.getItem("pd_admin_aktif") === "1") ? (localStorage.getItem("pd_admin_token") || "") : "";
-            const kod = document.getElementById('kodKursusSemasa').value;
-            const pin = document.getElementById('inputSemakPIN').value.trim();
-            const btn = document.getElementById('btnSemakPIN');
-
-            if (!pin && !tokenSesi) return showToast("Sila masukkan PIN Kursus (Kunci Rahsia semasa muat naik).", "error");
-
-            btn.innerText = "Mengesahkan...";
-            btn.disabled = true;
-
-            try {
-                const payload = { action: "bacaLaporan", fasa: fasaAktif, kodKursus: kod, kunciRahsia: pin, tokenSesi: tokenSesi };
-                const response = await fetch(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
-                const result = await response.json();
-
-                if (result.status === "success") {
-                    showToast("Akses Dibenarkan. Memaparkan Laporan PD SULIT.", "success");
-
-                    let htmlOutput = marked.parse(result.laporanPenuh);
-                    htmlOutput = htmlOutput.replace(/\bPATUH BERSYARAT\b/g, "##WARN##").replace(/\bTIDAK PATUH\b/g, "##ERR1##").replace(/\bTIDAK DINYATAKAN\b/g, "##ERR2##").replace(/\bPATUH\b/g, "##SUCC##");
-                    htmlOutput = htmlOutput.replace(/##WARN##/g, "<span class='audit-status-warning'>PATUH BERSYARAT</span>").replace(/##ERR1##/g, "<span class='audit-status-tdkpatuh'>TIDAK PATUH</span>").replace(/##ERR2##/g, "<span class='audit-status-tdkpatuh'>TIDAK DINYATAKAN</span>").replace(/##SUCC##/g, "<span class='audit-status-patuh'>PATUH</span>");
-
-                    document.getElementById('modalTitle').innerText = "Laporan PD (SULIT): " + kod;
-                    document.getElementById('modalReportBody').innerHTML = htmlOutput;
-
-                    document.getElementById('pinOverlay').style.display = "none";
-                    document.getElementById('modalReportBody').style.display = "block";
-                    document.getElementById('btnCetakLaporan').style.display = "inline-block";
-                } else {
-                    showToast(result.mesej, "error");
-                }
-            } catch (error) {
-                showToast("Ralat pelayan: " + error.message, "error");
-            } finally {
-                btn.innerText = "Sahkan Identiti";
-                btn.disabled = false;
-            }
-        }
-
-        const bacaFailSebagaiBase64 = (file, jenis) => {
-            return new Promise((resolve, reject) => {
-                if (!file) { resolve(null); return; }
-                const reader = new FileReader();
-                reader.onload = () => resolve({ jenis: jenis, namaFail: file.name, mimeType: file.type, failBase64: reader.result });
-                reader.onerror = error => reject(error);
-                reader.readAsDataURL(file);
-            });
-        };
-
-        // Anggaran had masa muat naik berdasarkan saiz gabungan fail (base64).
-        // Fail besar (contoh: beberapa PDF berjilid) perlu had masa lebih panjang.
-        function anggarkanTimeoutMuatNaik(saizKB) {
-            if (saizKB > 8000) return 120000;   // >8MB base64 -> 2 minit
-            if (saizKB > 4000) return 90000;    // >4MB base64 -> 1.5 minit
-            return 60000;                       // asas -> 1 minit
-        }
-
-        function kiraSaizFailArray(failArray) {
-            let jumlahAksara = 0;
-            failArray.forEach(f => { if (f && f.failBase64) jumlahAksara += f.failBase64.length; });
-            return (jumlahAksara / 1024).toFixed(0); // anggaran KB (base64)
-        }
-
-        // MUAT NAIK FORM FASA 1
-        document.getElementById('formFasa1').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const btnHantar = document.getElementById('btnHantar1');
-            const teksAsalBtn1 = "Sahkan & Muat Naik Bahan Fasa 1";
-            btnHantar.innerText = "Membaca fail...";
-            btnHantar.disabled = true;
-
-            try {
-                const prosesFail = [
-                    bacaFailSebagaiBase64(document.getElementById('failMK').files[0], "MK"),
-                    bacaFailSebagaiBase64(document.getElementById('failJST').files[0], "JST"),
-                    bacaFailSebagaiBase64(document.getElementById('failTugasan').files[0], "Tugasan"),
-                    bacaFailSebagaiBase64(document.getElementById('failRubrik').files[0], "Rubrik"),
-                    bacaFailSebagaiBase64(document.getElementById('failSME').files[0], "SME"),
-                    bacaFailSebagaiBase64(document.getElementById('failJSU').files[0], "JSU")
-                ];
-
-                const failArray = (await Promise.all(prosesFail)).filter(f => f !== null);
-                const saizKB = kiraSaizFailArray(failArray);
-                const timeoutMs = anggarkanTimeoutMuatNaik(parseInt(saizKB, 10));
-
-                const payload = {
-                    action: "upload",
-                    jabatan: document.getElementById('jabatan1').value.trim(),
-                    namaPensyarah: document.getElementById('pensyarah1').value.trim(),
-                    kodKursus: document.getElementById('kod1').value.trim().toUpperCase(),
-                    namaKursus: document.getElementById('namaKursus1').value.trim(),
-                    kunciRahsia: document.getElementById('pin1').value.trim(),
-                    failArray: failArray
-                };
-
-                btnHantar.innerText = "Memuat naik (~" + Math.round(saizKB / 1024 * 10) / 10 + " MB)... jangan tutup tetingkap";
-
-                const result = await fetchJSONSelamat(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) }, timeoutMs, 1);
-
-                if (result.status === "success") {
-                    showToast(result.mesej, "success");
-                    document.getElementById('formFasa1').reset();
-                    muatTarikData();
-                } else {
-                    showToast(result.mesej, "error");
-                }
-            } catch (error) {
-                showToast("Ralat: " + error.message + " — Muat naik gagal/tamat masa. Sila semak sambungan internet dan cuba lagi. Jika fail sangat besar, cuba mampatkan PDF terlebih dahulu.", "error");
-            } finally {
-                btnHantar.innerText = teksAsalBtn1;
-                btnHantar.disabled = false;
-            }
-        });
-
-        // MUAT NAIK FORM FASA 2
-        document.getElementById('formFasa2').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const btnHantar = document.getElementById('btnHantar2');
-            const teksAsalBtn2 = "Sahkan & Muat Naik Bahan Fasa 2";
-            btnHantar.innerText = "Membaca fail...";
-            btnHantar.disabled = true;
-
-            try {
-                const prosesFail = [
-                    bacaFailSebagaiBase64(document.getElementById('failSampel').files[0], "Sampel"),
-                    bacaFailSebagaiBase64(document.getElementById('failLAM1').files[0], "LAM1"),
-                    bacaFailSebagaiBase64(document.getElementById('failLAM2').files[0], "LAM2"),
-                    bacaFailSebagaiBase64(document.getElementById('failLAM3').files[0], "LAM3"),
-                    bacaFailSebagaiBase64(document.getElementById('failLAM4').files[0], "LAM4")
-                ];
-
-                const failArray = (await Promise.all(prosesFail)).filter(f => f !== null);
-                const saizKB = kiraSaizFailArray(failArray);
-                const timeoutMs = anggarkanTimeoutMuatNaik(parseInt(saizKB, 10));
-
-                const payload = {
-                    action: "uploadFasa2",
-                    jabatan: document.getElementById('jabatan2').value.trim(),
-                    namaPensyarah: document.getElementById('pensyarah2').value.trim(),
-                    emelPensyarah: document.getElementById('emel2').value.trim(),
-                    kodKursus: document.getElementById('kod2').value.trim().toUpperCase(),
-                    namaKursus: document.getElementById('namaKursus2').value.trim(),
-                    tarikhTaklimat: document.getElementById('taklimat2').value,
-                    tarikhAkhir: document.getElementById('tarikhAkhir2').value,
-                    kunciRahsia: document.getElementById('pin2').value.trim(),
-                    failArray: failArray
-                };
-
-                btnHantar.innerText = "Memuat naik (~" + Math.round(saizKB / 1024 * 10) / 10 + " MB)... jangan tutup tetingkap";
-
-                const result = await fetchJSONSelamat(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) }, timeoutMs, 1);
-
-                if (result.status === "success") {
-                    showToast(result.mesej, "success");
-                    document.getElementById('formFasa2').reset();
-                    muatTarikData();
-                } else {
-                    showToast(result.mesej, "error");
-                }
-            } catch (error) {
-                showToast("Ralat: " + error.message + " — Muat naik gagal/tamat masa. Sila semak sambungan internet dan cuba lagi. Jika fail sangat besar, cuba mampatkan PDF terlebih dahulu.", "error");
-            } finally {
-                btnHantar.innerText = teksAsalBtn2;
-                btnHantar.disabled = false;
-            }
-        });
-
-
-
-
-        // ====== LOG MASUK ADMIN (EMEL + KUNCI PENTADBIRAN) ======
-        let sesiAdminAktif = (localStorage.getItem("pd_admin_aktif") === "1");
-        function kemaskiniPaparanAdmin() {
-            sesiAdminAktif = (localStorage.getItem("pd_admin_aktif") === "1");
-            document.getElementById('btnKunciAI').style.display = sesiAdminAktif ? "inline-block" : "none";
-            document.querySelectorAll('.admin-only-btn').forEach(el => el.style.display = sesiAdminAktif ? "inline" : "none");
-            const btnAdmin = document.getElementById('btnLogMasukAdmin');
-            if (btnAdmin) {
-                btnAdmin.innerText = sesiAdminAktif ? "🛡️ Admin (Log Keluar)" : "🛡️ Admin";
-                btnAdmin.title = sesiAdminAktif ? "Log keluar pentadbir PD" : "Log masuk pentadbir PD";
-            }
-        }
-        function bukaModalLogAdmin() {
-            if (sesiAdminAktif) {
-                localStorage.removeItem("pd_admin_aktif");
-                localStorage.removeItem("pd_admin_token");
-                kemaskiniPaparanAdmin();
-                showToast("Anda telah log keluar dari mod pentadbir.", "success");
-                muatTarikData();
-                return;
-            }
-            document.getElementById('adminLogModal').classList.add('active');
-            document.body.style.overflow = 'hidden';
-        }
-        async function sahkanLogAdmin() {
-            const emel = document.getElementById('adminLogEmel').value.trim();
-            const pin = document.getElementById('adminLogPin').value.trim();
-            if (!emel || !pin) { showToast("Sila isi emel dan kunci pentadbiran.", "error"); return; }
-            const btn = document.getElementById('btnSahkanLogAdmin');
-            btn.innerText = "Mengesahkan..."; btn.disabled = true;
-            try {
-                const response = await fetch(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "logMasukAdmin", emel: emel, adminPin: pin }) });
-                const result = await response.json();
-                if (result.status === "success") {
-                    localStorage.setItem("pd_admin_aktif", "1");
-                    localStorage.setItem("pd_admin_token", result.tokenSesi || "");
-                    tutupModal('adminLogModal');
-                    document.getElementById('adminLogEmel').value = "";
-                    document.getElementById('adminLogPin').value = "";
-                    kemaskiniPaparanAdmin();
-                    muatTarikData();
-                    showToast("Log masuk admin berjaya. Butang Audit AI dan Kunci AI kini aktif.", "success");
-                } else {
-                    showToast(result.mesej, "error");
-                }
-            } catch (err) {
-                showToast("Ralat pelayan: " + err.message, "error");
-            } finally {
-                btn.innerText = "Sahkan & Log Masuk"; btn.disabled = false;
-            }
-        }
-
-        // ====== MODAL KUNCI API AI ======
-        function bukaModalKunciAI() {
-            document.getElementById('kunciAIModal').classList.add('active'); document.body.style.overflow = 'hidden';
-            // semak status kunci sedia ada
-            fetch(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "semakKunciAI" }) })
-                .then(r => r.json())
-                .then(res => {
-                    const st = document.getElementById('kunciAIStatus');
-                    if (res.status === "success") {
-                        st.innerText = res.kunciDiset ? "✅ Kunci API AI telah diset — sedia untuk Audit AI." : "⚠️ Kunci API AI belum diset. Audit AI tidak akan berfungsi.";
-                        st.style.color = res.kunciDiset ? "#059669" : "#d97706";
-                        st.style.display = "block";
-                    }
-                }).catch(() => {});
-        }
-        async function simpanKunciAIDariWeb() {
-            const adminPin = '';
-            const kunciAPI = document.getElementById('kunciAIValue').value.trim();
-            const st = document.getElementById('kunciAIStatus');
-            if (!kunciAPI) { showToast("Sila isi Kunci API.", "error"); return; }
-            if (localStorage.getItem("pd_admin_aktif") !== "1") { showToast("Sila log masuk 🛡️ Admin dahulu.", "error"); return; }
-            const btn = document.getElementById('btnSimpanKunciAI');
-            btn.innerText = "Menyimpan..."; btn.disabled = true;
-            try {
-                const response = await fetch(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "simpanKunciAI", tokenSesi: localStorage.getItem("pd_admin_token") || "", kunciAPI: kunciAPI }) });
-                const result = await response.json();
-                if (result.status === "success") {
-                    showToast(result.mesej, "success");
-                    st.innerText = "✅ Kunci API AI telah diset — sedia untuk Audit AI.";
-                    st.style.color = "#059669"; st.style.display = "block";
-                    document.getElementById('kunciAIValue').value = "";
-                    setTimeout(() => tutupModal('kunciAIModal'), 1500);
-                } else {
-                    showToast(result.mesej, "error");
-                }
-            } catch (err) {
-                showToast("Ralat pelayan: " + err.message, "error");
-            } finally {
-                btn.innerText = "💾 Simpan Kunci API"; btn.disabled = false;
-            }
-        }
-
-        // ====== AUDIT AI MANUAL (DEEPSEEK + BUKU PANDUAN) ======
-        async function jalankanAuditAIDariPapan(kod) {
-            if (localStorage.getItem("pd_admin_aktif") !== "1") { showToast("Fungsi ini hanya untuk pentadbir. Sila log masuk 🛡️ Admin dahulu.", "error"); return; }
-            const tokenSesi = localStorage.getItem("pd_admin_token") || "";
-            if (!confirm("Jalankan Audit AI untuk " + kod + "?\n\nAI akan menyemak MK, JST, Tugasan, Rubrik, SME dan JSU berdasarkan Buku Panduan Pentaksiran IPG edisi terkini. Ini mengambil masa 1-3 minit.")) return;
-            showToast("🤖 Audit AI bermula untuk " + kod + "... sila tunggu.", "success");
-            try {
-                const payload = { action: "auditAI", fasa: fasaAktif, kodKursus: kod, tokenSesi: tokenSesi };
-                const response = await fetch(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
-                const result = await response.json();
-                if (result.status === "success") {
-                    showToast(result.mesej, "success");
-                    muatTarikData();
-                } else {
-                    showToast(result.mesej, "error");
-                }
-            } catch (error) {
-                showToast("Ralat audit AI: " + error.message, "error");
-            }
-        }
-
-        // Papar butang admin mengikut sesi log masuk
-        document.addEventListener('DOMContentLoaded', kemaskiniPaparanAdmin);
-
-        async function muatTarikData() {
-            const tbody = document.getElementById('jadualData');
-            tbody.innerHTML = '<tr><td colspan="4" style="text-align: center;">Memuatkan data pangkalan pelayan...</td></tr>';
-
-            try {
-                const response = await fetch(APPS_SCRIPT_URL);
-                const data = await response.json();
-
-                if (data.status === "success") {
-                    senaraiFasa1 = data.fasa1 ? data.fasa1.reverse() : [];
-                    senaraiFasa2 = data.fasa2 ? data.fasa2.reverse() : [];
-                    tapisData();
-                } else {
-                    tbody.innerHTML = '<tr><td colspan="4" style="text-align: center;">Tiada rekod penyerahan ditemui.</td></tr>';
-                }
-            } catch (error) {
-                tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--error-text);">Gagal berhubung dengan pelayan. Sila semak pautan Apps Script atau muat semula. (${error.message})</td></tr>`;
-            } finally {
-                padamLoader();
-            }
-        }
-
-        // KAWALAN DIPERKUAT: BUTANG LAPORAN PD HANYA MUNCUL APABILA STATUS 'DISAHKAN PD'
-        function paparkanJadual(dataArray) {
-            const tbody = document.getElementById('jadualData');
-            tbody.innerHTML = '';
-
-            if (!dataArray || dataArray.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="4" style="text-align: center;">Tiada rekod penyerahan bagi fasa ini.</td></tr>';
-                return;
-            }
-
-            dataArray.forEach(row => {
-                // Status dalam Sheet (Lajur L Fasa 1 / Lajur N Fasa 2) yang membuka laporan kepada pensyarah:
-                // "Disahkan PD" atau "Selesai Disemak" (tidak peka huruf besar/kecil & ruang).
-                const statusNorm = String(row.status || "").trim().toLowerCase();
-                const isDisahkan = statusNorm === "disahkan pd" || statusNorm === "selesai disemak";
-                const isAdminAktif = localStorage.getItem("pd_admin_aktif") === "1";
-
-                let badgeClass = "badge-warning";
-                let statusTextText = row.status;
-                let butangLaporanHTML = "";
-
-                if (isDisahkan) {
-                    badgeClass = "badge-success";
-                    statusTextText = "Disahkan PD";
-                    butangLaporanHTML = `<button class="btn-action" style="background: rgba(16, 185, 129, 0.1); color: #059669; border-color: #059669;" onclick="bukaPromptKeselamatan('${row.kodKursus}')">📄 Laporan PD</button>`;
-                } else {
-                    badgeClass = "badge-info";
-                    statusTextText = "🔵 Menunggu Pengesahan PD";
-                    // Admin boleh pratonton laporan AI sebelum mengesahkan
-                    butangLaporanHTML = (isAdminAktif && row.adaLaporan)
-                        ? `<button class="btn-action" style="background: rgba(37, 99, 235, 0.1); color: #2563eb; border-color: #2563eb;" onclick="bukaPromptKeselamatan('${row.kodKursus}')">👁️ Pratonton Laporan AI (Admin)</button>`
-                        : `<span class="pending-text" style="font-size:0.82rem; margin-right:8px; display:inline-block; color:var(--text-secondary); font-style:italic;">(Laporan Belum Boleh Dibuka - Menunggu Pengesahan PD)</span>`;
-                }
-
-                const butangTandaHTML = (fasaAktif === 1)
-                    ? `<button class="btn-action" style="background: rgba(220, 38, 38, 0.1); color: #dc2626; border-color: #dc2626;" onclick="bukaPromptTanda('${row.kodKursus}')">✏️ Tanda Dokumen</button>`
-                    : "";
-
-                tbody.innerHTML += `
-                    <tr>
-                        <td>
-                            <span class="badge-status ${badgeClass}">${statusTextText}</span>
-                            <div style="margin-top: 10px; font-size: 0.8rem; color: var(--text-secondary);">${row.tarikh}</div>
-                        </td>
-                        <td>
-                            <strong>${row.kodKursus}</strong><br>
-                            <span style="font-size: 0.85rem;">${row.namaKursus}</span>
-                        </td>
-                        <td>
-                            <span style="font-size: 0.9rem; font-weight: 500;">${row.namaPensyarah}</span><br>
-                            <span style="font-size: 0.8rem; color: var(--text-secondary);">${row.jabatan}</span>
-                        </td>
-                        <td>
-                            <span class="admin-only-btn" style="display:none;"><button class="btn-action" style="background: rgba(139, 92, 246, 0.12); color: #7c3aed; border-color: #7c3aed;" onclick="jalankanAuditAIDariPapan('${row.kodKursus}')" title="Semak semua dokumen dengan Buku Panduan IPG edisi terkini">🤖 Audit AI</button></span>
-                            ${butangLaporanHTML}
-                            <button class="btn-action" style="background: rgba(239, 68, 68, 0.1); color: var(--error-text); border-color: var(--error-text);" onclick="bukaBorangChecklistPD('${row.kodKursus}')">🛡️ Borang Verifikasi (Admin)</button>
-                            ${butangTandaHTML}
-                        </td>
-                    </tr>
-                `;
-            });
-            kemaskiniPaparanAdmin();
-        }
-
-        function tapisData() {
-            const kataKunci = document.getElementById('searchInput').value.trim().toLowerCase();
-            const sumber = fasaAktif === 1 ? senaraiFasa1 : senaraiFasa2;
-            const hasilTapis = sumber.filter(r =>
-                String(r.kodKursus || "").toLowerCase().includes(kataKunci) ||
-                String(r.namaKursus || "").toLowerCase().includes(kataKunci) ||
-                String(r.namaPensyarah || "").toLowerCase().includes(kataKunci) ||
-                String(r.jabatan || "").toLowerCase().includes(kataKunci)
-            );
-            paparkanJadual(hasilTapis);
-            if (kataKunci && hasilTapis.length === 0 && sumber.length > 0) {
-                document.getElementById('jadualData').innerHTML =
-                    `<tr><td colspan="4" style="text-align:center;">Tiada padanan untuk carian "<strong>${kataKunci.replace(/[<>&"]/g, "")}</strong>" (${sumber.length} rekod tersembunyi). ` +
-                    `<button class="btn-action" onclick="document.getElementById('searchInput').value=''; tapisData();">✖ Kosongkan Carian</button></td></tr>`;
-            }
-        }
-
-        // ============================================================
-        // FUNGSI TANDA DOKUMEN (ANOTASI PDF SATU WARNA - MERAH TETAP)
-        // Struktur data: markDataAnotasiSemua[jenisDokumen][noHalaman] = { strokes: [...], komen: "..." }
-        // ============================================================
-        let markKodKursus = "";
-        let markKunciSah = "";
-        let markDataAnotasiSemua = {};
-        let markDokumenAktif = "";
-        let markPdfDoc = null;
-        let markHalamanSemasaNum = 1;
-        let markJumlahHalamanNum = 0;
-        let markIsDrawing = false;
-        let markPageStrokes = [];
-        let markModePadam = false;
-        const WARNA_PEN_TANDA = "#dc2626";
-        const LEBAR_CANVAS_TANDA = 1400;
-        const LEBAR_GARIS_LUKIS = 3;
-        const LEBAR_GARIS_PADAM = 26;
-
-        // ---- Rangkaian tahan ralat (timeout + cuba semula) untuk elak "Failed to fetch" ----
-        function fetchDenganTimeout(url, options, timeoutMs) {
-            const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), timeoutMs || 20000);
-            return fetch(url, Object.assign({}, options, { signal: controller.signal })).finally(() => clearTimeout(timer));
-        }
-
-        async function fetchJSONSelamat(url, options, timeoutMs, percubaanMaks) {
-            let ralatTerakhir = null;
-            const maks = percubaanMaks || 2;
-            for (let cubaan = 1; cubaan <= maks; cubaan++) {
-                try {
-                    const res = await fetchDenganTimeout(url, options, timeoutMs || 20000);
-                    const teks = await res.text();
-                    try {
-                        return JSON.parse(teks);
-                    } catch (eParse) {
-                        throw new Error('Respons server tidak sah/tidak lengkap. ' + teks.substring(0, 150));
-                    }
-                } catch (err) {
-                    ralatTerakhir = err;
-                    if (cubaan < maks) await new Promise(r => setTimeout(r, 1200));
-                }
-            }
-            throw ralatTerakhir;
-        }
-
-        function bukaPromptTanda(kodKursus) {
-            markDataAnotasiSemua = {};
-            markDokumenAktif = "";
-            markPdfDoc = null;
-            markPageStrokes = [];
-            markModePadam = false;
-
-            document.getElementById('markKodKursusSemasa').value = kodKursus;
-            document.getElementById('markInputPIN').value = "";
-            document.getElementById('markModalTitle').innerText = "Tanda Dokumen: " + kodKursus;
-            document.getElementById('btnCetakTanda').style.display = "none";
-            document.getElementById('markPinOverlay').style.display = "flex";
-            document.getElementById('markContentArea').style.display = "none";
-            document.getElementById('markViewerArea').style.display = "none";
-            document.getElementById('markCanvasWrapper').classList.remove('mode-padam');
-            const btnPadam = document.getElementById('btnTogglePadamTanda');
-            if (btnPadam) {
-                btnPadam.innerText = "🩹 Mod: Lukis";
-                btnPadam.style.background = "";
-                btnPadam.style.color = "";
-                btnPadam.style.borderColor = "";
-            }
-            document.getElementById('markModal').classList.add('active');
-            document.body.style.overflow = 'hidden';
-            setTimeout(() => document.getElementById('markInputPIN').focus(), 100);
-        }
-
-        async function mintaAksesTanda() {
-            const kod = document.getElementById('markKodKursusSemasa').value;
-            const pin = document.getElementById('markInputPIN').value;
-            const btn = document.getElementById('btnMarkSemakPIN');
-            if (!pin) return showToast("Sila masukkan Kunci Rahsia.", "error");
-
-            btn.innerText = "Mengesahkan...";
-            btn.disabled = true;
-
-            try {
-                const payload = { action: "bacaAnotasi", kodKursus: kod, kunciRahsia: pin };
-                const result = await fetchJSONSelamat(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) }, 20000, 2);
-
-                if (result.status === "success") {
-                    markKodKursus = kod;
-                    markKunciSah = pin;
-                    try {
-                        markDataAnotasiSemua = result.anotasi ? JSON.parse(result.anotasi) : {};
-                    } catch (e) {
-                        markDataAnotasiSemua = {};
-                    }
-
-                    const jenisDokumen = [
-                        { key: "MK", label: "📄 Maklumat Kursus (MK)" },
-                        { key: "JST", label: "📄 JST" },
-                        { key: "Tugasan", label: "📄 Soalan Tugasan" },
-                        { key: "Rubrik", label: "📄 Rubrik" },
-                        { key: "SME", label: "📄 Borang SME" },
-                        { key: "JSU", label: "📄 JSU" }
-                    ];
-
-                    const selector = document.getElementById('markDocSelector');
-                    selector.innerHTML = "";
-                    jenisDokumen.forEach(j => {
-                        const url = result.dokumen ? result.dokumen[j.key] : "";
-                        const ada = url && url.toString().trim() !== "";
-                        const btnDoc = document.createElement('button');
-                        btnDoc.className = "btn-action";
-                        btnDoc.id = "markDocBtn_" + j.key;
-                        btnDoc.style.cssText = ada ? "" : "opacity:0.4; cursor:not-allowed;";
-                        btnDoc.innerText = j.label + (ada ? "" : " (Tiada Fail)");
-                        if (ada) {
-                            btnDoc.onclick = () => pilihDokumenTanda(j.key, url);
-                        }
-                        selector.appendChild(btnDoc);
-                    });
-
-                    document.getElementById('markPinOverlay').style.display = "none";
-                    document.getElementById('markContentArea').style.display = "block";
-                    showToast("Akses dibenarkan. Sila pilih dokumen untuk ditanda.", "success");
-                } else {
-                    showToast(result.mesej, "error");
-                }
-            } catch (error) {
-                showToast("Ralat pelayan: " + error.message, "error");
-            } finally {
-                btn.innerText = "Sahkan Identiti";
-                btn.disabled = false;
-            }
-        }
-
-        async function pilihDokumenTanda(jenis, urlDrive) {
-            markDokumenAktif = jenis;
-
-            document.querySelectorAll('#markDocSelector button').forEach(b => b.classList.remove('doc-aktif'));
-            const btnAktif = document.getElementById('markDocBtn_' + jenis);
-            if (btnAktif) btnAktif.classList.add('doc-aktif');
-
-            document.getElementById('markViewerArea').style.display = "block";
-            document.getElementById('markCanvasWrapper').style.display = "none";
-            document.getElementById('btnCetakTanda').style.display = "none";
-            showToast("Membuka dokumen, sila tunggu...", "success");
-
-            try {
-                const proxyUrl = APPS_SCRIPT_URL + "?action=fetchPdfProxy&url=" + encodeURIComponent(urlDrive);
-                const res = await fetchDenganTimeout(proxyUrl, {}, 30000);
-                const b64 = await res.text();
-                if (b64.startsWith("ERROR")) throw new Error(b64);
-
-                const raw = atob(b64);
-                const arr = new Uint8Array(raw.length);
-                for (let i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
-
-                const pdf = await pdfjsLib.getDocument({ data: arr }).promise;
-                markPdfDoc = pdf;
-                markJumlahHalamanNum = pdf.numPages;
-                markHalamanSemasaNum = 1;
-                document.getElementById('markJumlahHalaman').innerText = markJumlahHalamanNum;
-                document.getElementById('btnCetakTanda').style.display = "inline-block";
-                renderHalamanTanda();
-            } catch (err) {
-                showToast("Gagal membuka dokumen (mungkin bukan format PDF): " + err.message, "error");
-            }
-        }
-
-        // ====== RENDER DUA-LAPISAN: markCanvasBg (PDF, tidak disentuh) + markCanvasInk (dakwat lutsinar) ======
-        // Ini memastikan ciri "padam sebahagian" hanya memadam dakwat, TIDAK memadam imej PDF di bawahnya.
-        function renderHalamanTanda() {
-            if (!markPdfDoc) return;
-            document.getElementById('markHalamanSemasa').innerText = markHalamanSemasaNum;
-            document.getElementById('markKomenHalamanLabel').innerText = markHalamanSemasaNum;
-
-            markPdfDoc.getPage(markHalamanSemasaNum).then(page => {
-                const canvasBg = document.getElementById('markCanvasBg');
-                const canvasInk = document.getElementById('markCanvasInk');
-                const ctxBg = canvasBg.getContext('2d');
-                const ctxInk = canvasInk.getContext('2d');
-
-                const vp = page.getViewport({ scale: 1.5 });
-                canvasBg.width = LEBAR_CANVAS_TANDA;
-                const sf = LEBAR_CANVAS_TANDA / vp.width;
-                canvasBg.height = vp.height * sf;
-                canvasInk.width = canvasBg.width;
-                canvasInk.height = canvasBg.height;
-
-                page.render({ canvasContext: ctxBg, viewport: page.getViewport({ scale: 1.5 * sf }) }).promise.then(() => {
-                    document.getElementById('markCanvasWrapper').style.display = "inline-block";
-                    if (!markDataAnotasiSemua[markDokumenAktif]) markDataAnotasiSemua[markDokumenAktif] = {};
-                    const dataHalaman = markDataAnotasiSemua[markDokumenAktif][markHalamanSemasaNum] || { strokes: [], komen: "" };
-                    markPageStrokes = dataHalaman.strokes || [];
-                    document.getElementById('markKomenInput').value = dataHalaman.komen || "";
-                    lukisSemulaTanda(ctxInk);
-                    setupCanvasTanda(canvasInk, ctxInk);
-                });
-            });
-        }
-
-        // Lukis semula strok tersimpan ke atas konteks LAPISAN DAKWAT sahaja (transparent).
-        // 'erase-start'/'erase-move' guna destination-out - hanya padam dakwat sedia ada
-        // pada lapisan yang sama, tidak pernah menyentuh lapisan PDF (canvas berasingan).
-        function lukisSemulaTanda(ctx) {
-            ctx.lineCap = "round";
-            ctx.lineJoin = "round";
-            markPageStrokes.forEach(pt => {
-                const adalahPadam = (pt.type === 'erase-start' || pt.type === 'erase-move');
-                ctx.globalCompositeOperation = adalahPadam ? 'destination-out' : 'source-over';
-                ctx.strokeStyle = WARNA_PEN_TANDA;
-                ctx.lineWidth = adalahPadam ? LEBAR_GARIS_PADAM : LEBAR_GARIS_LUKIS;
-                if (pt.type === 'start' || pt.type === 'erase-start') { ctx.beginPath(); ctx.moveTo(pt.x, pt.y); }
-                else if (pt.type === 'move' || pt.type === 'erase-move') { ctx.lineTo(pt.x, pt.y); ctx.stroke(); }
-            });
-            ctx.globalCompositeOperation = 'source-over';
-        }
-
-        function togolModePadamTanda() {
-            markModePadam = !markModePadam;
-            const btn = document.getElementById('btnTogglePadamTanda');
-            const wrapper = document.getElementById('markCanvasWrapper');
-            if (markModePadam) {
-                btn.innerText = "🩹 Mod: Padam (Aktif)";
-                btn.style.background = "#dc2626";
-                btn.style.color = "white";
-                btn.style.borderColor = "#dc2626";
-                wrapper.classList.add('mode-padam');
-            } else {
-                btn.innerText = "🩹 Mod: Lukis";
-                btn.style.background = "";
-                btn.style.color = "";
-                btn.style.borderColor = "";
-                wrapper.classList.remove('mode-padam');
-            }
-        }
-
-        function setupCanvasTanda(canvasEl, ctx) {
-            canvasEl.onmousedown = (e) => { markIsDrawing = true; mulaLukisTanda(e, canvasEl, ctx); };
-            canvasEl.onmousemove = (e) => { lukisTanda(e, canvasEl, ctx); };
-            canvasEl.onmouseup = () => { markIsDrawing = false; };
-            canvasEl.onmouseleave = () => { markIsDrawing = false; };
-            canvasEl.ontouchstart = (e) => { markIsDrawing = true; mulaLukisTanda(e.touches[0], canvasEl, ctx); e.preventDefault(); };
-            canvasEl.ontouchmove = (e) => { lukisTanda(e.touches[0], canvasEl, ctx); e.preventDefault(); };
-            canvasEl.ontouchend = () => { markIsDrawing = false; };
-        }
-
-        function dapatkanKoordinatCanvas(e, canvasEl) {
-            const r = canvasEl.getBoundingClientRect();
-            const scaleX = canvasEl.width / r.width;
-            const scaleY = canvasEl.height / r.height;
-            return {
-                x: (e.clientX - r.left) * scaleX,
-                y: (e.clientY - r.top) * scaleY
-            };
-        }
-
-        // Jarak minimum (piksel) antara titik yang disimpan - mengurangkan saiz data
-        // contengan dengan ketara (mousemove boleh jana ratusan titik sesaat).
-        const JARAK_MIN_TITIK_TANDA = 3;
-        let markTitikTerakhirTanda = null;
-
-        function mulaLukisTanda(e, canvasEl, ctx) {
-            const koord = dapatkanKoordinatCanvas(e, canvasEl);
-            const x = Math.round(koord.x);
-            const y = Math.round(koord.y);
-            ctx.globalCompositeOperation = markModePadam ? 'destination-out' : 'source-over';
-            ctx.strokeStyle = WARNA_PEN_TANDA;
-            ctx.lineWidth = markModePadam ? LEBAR_GARIS_PADAM : LEBAR_GARIS_LUKIS;
-            ctx.lineCap = "round";
-            ctx.lineJoin = "round";
-            ctx.beginPath();
-            ctx.moveTo(x, y);
-            markPageStrokes.push({ type: markModePadam ? 'erase-start' : 'start', x, y });
-            markTitikTerakhirTanda = { x, y };
-        }
-
-        function lukisTanda(e, canvasEl, ctx) {
-            if (!markIsDrawing) return;
-            const koord = dapatkanKoordinatCanvas(e, canvasEl);
-            const x = Math.round(koord.x);
-            const y = Math.round(koord.y);
-
-            if (markTitikTerakhirTanda) {
-                const jarak = Math.hypot(x - markTitikTerakhirTanda.x, y - markTitikTerakhirTanda.y);
-                if (jarak < JARAK_MIN_TITIK_TANDA) return;
-            }
-
-            ctx.lineTo(x, y);
-            ctx.stroke();
-            markPageStrokes.push({ type: markModePadam ? 'erase-move' : 'move', x, y });
-            markTitikTerakhirTanda = { x, y };
-        }
-
-        // Simpan lukisan + catatan halaman semasa ke dalam struktur memori (belum ke pelayan)
-        function simpanHalamanSemasaKeMemori() {
-            if (!markDokumenAktif) return;
-            if (!markDataAnotasiSemua[markDokumenAktif]) markDataAnotasiSemua[markDokumenAktif] = {};
-            const komenSemasa = document.getElementById('markKomenInput') ? document.getElementById('markKomenInput').value : "";
-            markDataAnotasiSemua[markDokumenAktif][markHalamanSemasaNum] = {
-                strokes: markPageStrokes,
-                komen: komenSemasa
-            };
-        }
-
-        function simpanKomenHalamanTanda() {
-            if (!markDokumenAktif) return showToast("Sila pilih dokumen dahulu.", "error");
-            simpanHalamanSemasaKeMemori();
-            showToast("Catatan disimpan sementara. Tekan '💾 Simpan Tanda' untuk simpan kekal ke pelayan.", "success");
-        }
-
-        function padamLakaranHalamanTanda() {
-            if (!markPdfDoc) return;
-            if (!confirm("Padam lakaran pada muka surat ini?")) return;
-            const komenSedia = (markDataAnotasiSemua[markDokumenAktif] && markDataAnotasiSemua[markDokumenAktif][markHalamanSemasaNum])
-                ? markDataAnotasiSemua[markDokumenAktif][markHalamanSemasaNum].komen || ""
-                : "";
-            markPageStrokes = [];
-            if (!markDataAnotasiSemua[markDokumenAktif]) markDataAnotasiSemua[markDokumenAktif] = {};
-            markDataAnotasiSemua[markDokumenAktif][markHalamanSemasaNum] = { strokes: [], komen: komenSedia };
-            renderHalamanTanda();
-        }
-
-        function tukarHalamanTanda(arah) {
-            if (!markPdfDoc) return;
-            const sasaran = markHalamanSemasaNum + arah;
-            if (sasaran < 1 || sasaran > markJumlahHalamanNum) return;
-
-            simpanHalamanSemasaKeMemori();
-            markHalamanSemasaNum = sasaran;
-            renderHalamanTanda();
-        }
-
-        async function simpanAnotasiTanda() {
-            if (!markDokumenAktif) return showToast("Sila pilih dokumen dahulu.", "error");
-            simpanHalamanSemasaKeMemori();
-
-            const btn = document.getElementById('btnSimpanTanda');
-            btn.innerText = "Menyimpan...";
-            btn.disabled = true;
-
-            const dataAnotasiJSON = JSON.stringify(markDataAnotasiSemua);
-            const saizKB = (new Blob([dataAnotasiJSON]).size / 1024).toFixed(1);
-            const payload = {
-                action: "simpanAnotasi",
-                kodKursus: markKodKursus,
-                kunciRahsia: markKunciSah,
-                dataAnotasi: dataAnotasiJSON
-            };
-
-            try {
-                const result = await fetchJSONSelamat(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) }, 25000, 2);
-                if (result.status === "success") {
-                    showToast("Tanda berjaya disimpan. (" + saizKB + " KB)", "success");
-                } else {
-                    showToast(result.mesej, "error");
-                }
-            } catch (err) {
-                // Sambungan gagal selepas beberapa cubaan - semak semula pada pelayan sama ada
-                // data sebenarnya telah tersimpan sebelum sambungan terputus, supaya pengguna
-                // tidak keliru dengan amaran "Failed to fetch" palsu walaupun data sudah masuk.
-                try {
-                    const semakPayload = { action: "bacaAnotasi", kodKursus: markKodKursus, kunciRahsia: markKunciSah };
-                    const semakRes = await fetchDenganTimeout(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify(semakPayload) }, 15000);
-                    const semakJSON = await semakRes.json();
-                    if (semakJSON.status === "success" && semakJSON.anotasi === dataAnotasiJSON) {
-                        showToast("⚠️ Sambungan tidak stabil, tetapi tanda DIDAPATI telah berjaya disimpan selepas disemak semula.", "success");
-                    } else {
-                        showToast("❌ Ralat sambungan (" + saizKB + " KB): " + err.message + " — Tanda mungkin TIDAK tersimpan. Sila cuba simpan semula.", "error");
-                    }
-                } catch (e2) {
-                    showToast("❌ Ralat sambungan (" + saizKB + " KB): " + err.message, "error");
-                }
-            } finally {
-                btn.innerText = "💾 Simpan Tanda";
-                btn.disabled = false;
-            }
-        }
-
-        // ============================================================
-        // CETAK DOKUMEN BERTANDA (SAIZ PENUH A4, TIDAK BERGANTUNG SAIZ POPUP)
-        // Setiap muka surat dijana semula pada resolusi tinggi tetap dengan
-        // contengan "dibakar" terus ke atas imej, diikuti kotak catatan.
-        // ============================================================
-        async function cetakDokumenBertanda() {
-            if (!markPdfDoc || !markDokumenAktif) {
-                showToast("Sila buka dan pilih dokumen dahulu sebelum mencetak.", "error");
-                return;
-            }
-            simpanHalamanSemasaKeMemori();
-
-            const btn = document.getElementById('btnCetakTanda');
-            btn.innerText = "Menyediakan Cetakan...";
-            btn.disabled = true;
-
-            try {
-                const container = document.getElementById('markPrintContainer');
-                container.innerHTML = "";
-
-                const tajuk = document.createElement('div');
-                tajuk.className = "mark-print-title";
-                tajuk.innerHTML = "<h2 style=\"margin:0;\">Dokumen Bertanda: " + markDokumenAktif + " — " + markKodKursus + "</h2>";
-                container.appendChild(tajuk);
-
-                const LEBAR_CETAK = 1600;
-
-                for (let p = 1; p <= markJumlahHalamanNum; p++) {
-                    const pageBlock = document.createElement('div');
-                    pageBlock.className = 'mark-print-page';
-
-                    const tempCanvas = document.createElement('canvas');
-                    tempCanvas.className = 'mark-print-canvas';
-                    pageBlock.appendChild(tempCanvas);
-
-                    const page = await markPdfDoc.getPage(p);
-                    const vp = page.getViewport({ scale: 1.5 });
-                    tempCanvas.width = LEBAR_CETAK;
-                    const sf = LEBAR_CETAK / vp.width;
-                    tempCanvas.height = vp.height * sf;
-
-                    const pCtx = tempCanvas.getContext('2d');
-                    await page.render({ canvasContext: pCtx, viewport: page.getViewport({ scale: 1.5 * sf }) }).promise;
-
-                    // Lukis dakwat pada canvas berasingan (lutsinar) dahulu, supaya operasi
-                    // padam (destination-out) tidak sekali-kali menyentuh imej PDF di tempCanvas.
-                    const inkCanvasCetak = document.createElement('canvas');
-                    inkCanvasCetak.width = tempCanvas.width;
-                    inkCanvasCetak.height = tempCanvas.height;
-                    const inkCtxCetak = inkCanvasCetak.getContext('2d');
-                    inkCtxCetak.lineCap = 'round';
-                    inkCtxCetak.lineJoin = 'round';
-
-                    const dataHalaman = (markDataAnotasiSemua[markDokumenAktif] && markDataAnotasiSemua[markDokumenAktif][p]) || { strokes: [], komen: "" };
-                    const skala = LEBAR_CETAK / LEBAR_CANVAS_TANDA;
-                    (dataHalaman.strokes || []).forEach(pt => {
-                        const adalahPadam = (pt.type === 'erase-start' || pt.type === 'erase-move');
-                        inkCtxCetak.globalCompositeOperation = adalahPadam ? 'destination-out' : 'source-over';
-                        inkCtxCetak.strokeStyle = WARNA_PEN_TANDA;
-                        inkCtxCetak.lineWidth = (adalahPadam ? LEBAR_GARIS_PADAM : LEBAR_GARIS_LUKIS) * skala;
-                        const px = pt.x * skala;
-                        const py = pt.y * skala;
-                        if (pt.type === 'start' || pt.type === 'erase-start') { inkCtxCetak.beginPath(); inkCtxCetak.moveTo(px, py); }
-                        else if (pt.type === 'move' || pt.type === 'erase-move') { inkCtxCetak.lineTo(px, py); inkCtxCetak.stroke(); }
-                    });
-
-                    // Gabungkan lapisan dakwat (selepas padam) ke atas imej PDF - dakwat yang
-                    // telah dipadam sudah lutsinar semula, jadi PDF asal terdedah semula di situ.
-                    pCtx.drawImage(inkCanvasCetak, 0, 0);
-
-                    const komenBox = document.createElement('div');
-                    komenBox.className = 'mark-print-comment';
-                    const komenTeks = (dataHalaman.komen || '').trim() || '(Tiada catatan untuk halaman ini)';
-                    komenBox.innerHTML = "<div class=\"mark-print-comment-label\">📝 Catatan — Muka Surat " + p + "</div><div class=\"mark-print-comment-text\"></div>";
-                    komenBox.querySelector('.mark-print-comment-text').innerText = komenTeks;
-                    pageBlock.appendChild(komenBox);
-
-                    container.appendChild(pageBlock);
-                }
-
-                container.classList.add('active');
-                await new Promise(r => setTimeout(r, 400));
-                window.print();
-
-                const bersihkanSelepasCetak = () => {
-                    container.classList.remove('active');
-                    container.innerHTML = "";
-                    window.removeEventListener('afterprint', bersihkanSelepasCetak);
-                };
-                window.addEventListener('afterprint', bersihkanSelepasCetak);
-                setTimeout(bersihkanSelepasCetak, 8000);
-            } catch (err) {
-                showToast("Ralat semasa menyediakan cetakan: " + err.message, "error");
-            } finally {
-                btn.innerText = "🖨️ Cetak Dokumen Bertanda";
-                btn.disabled = false;
-            }
-        }
-    </script>
-
-<!-- ====== MODAL KUNCI API AI ====== -->
-<div class="modal-overlay" id="kunciAIModal">
-    <div class="modal-content" style="max-width: 480px;">
-        <div class="modal-header" style="display:flex; justify-content:space-between; align-items:center;">
-            <h3>🔑 Kunci API AI (DeepSeek)</h3>
-            <button class="btn-action" onclick="tutupModal('kunciAIModal')">✕</button>
-        </div>
-        <div style="padding: 1rem;">
-            <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:0.8rem;">
-                Anda telah log masuk sebagai pentadbir. Masukkan Kunci API AI anda — disimpan selamat dan boleh ditukar bila-bila masa.
-                Kunci API disimpan secara selamat dalam pelayan dan boleh ditukar pada bila-bila masa.
-            </p>
-            <label style="font-size:0.8rem; font-weight:600;">🤖 Kunci API (contoh: sk-...)</label>
-            <input type="password" id="kunciAIValue" autocomplete="new-password" class="form-input" placeholder="sk-..." style="width:100%; margin-bottom:1rem; padding:0.5rem; border:1px solid var(--border); border-radius:6px;">
-            <div id="kunciAIStatus" style="display:none; font-size:0.82rem; margin-bottom:0.8rem;"></div>
-            <button class="btn-action" id="btnSimpanKunciAI" type="button" onclick="simpanKunciAIDariWeb()" style="width:100%; background: rgba(139,92,246,0.15); color:#7c3aed; border-color:#7c3aed; padding:0.6rem;">💾 Simpan Kunci API</button>
-        </div>
+    <div class="grid3" style="margin-top:8px">
+      <div>
+        <label for="kunci">Kunci API</label>
+        <input type="password" id="kunci" autocomplete="off" spellcheck="false" placeholder="Tampal kunci API di sini">
+      </div>
+      <div>
+        <label>&nbsp;</label>
+        <div class="pilihan"><label><input type="checkbox" id="sertakanBpp" checked> Lampirkan Buku Panduan Pentaksiran sebagai rujukan (Gemini sahaja)</label></div>
+      </div>
     </div>
-</div>
-
-
-<!-- ====== MODAL LOG MASUK ADMIN ====== -->
-<div class="modal-overlay" id="adminLogModal">
-    <div class="modal-content" style="max-width: 420px;">
-        <div class="modal-header" style="display:flex; justify-content:space-between; align-items:center;">
-            <h3>🛡️ Log Masuk Pentadbir PD</h3>
-            <button class="btn-action" onclick="tutupModal('adminLogModal')">✕</button>
-        </div>
-        <div style="padding: 1rem;">
-            <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:0.8rem;">
-                Butang Audit AI dan Kunci AI hanya tersedia untuk pentadbir. Masukkan emel pentadbir dan kunci pentadbiran.
-            </p>
-            <label style="font-size:0.8rem; font-weight:600;">📧 Emel Pentadbir</label>
-            <input type="email" id="adminLogEmel" placeholder="emel@ipgm.edu.my" style="width:100%; margin-bottom:0.8rem; padding:0.5rem; border:1px solid var(--border); border-radius:6px;">
-            <label style="font-size:0.8rem; font-weight:600;">🔐 Kunci Pentadbiran</label>
-            <input type="password" id="adminLogPin" placeholder="Admin Master PIN" style="width:100%; margin-bottom:1rem; padding:0.5rem; border:1px solid var(--border); border-radius:6px;">
-            <button class="btn-action" id="btnSahkanLogAdmin" type="button" onclick="sahkanLogAdmin()" style="width:100%; background: rgba(100,116,139,0.15); color:#475569; border-color:#475569; padding:0.6rem;">Sahkan & Log Masuk</button>
-        </div>
+    <div class="nota" id="notaPenyedia" style="margin-top:6px"></div>
+    <div class="nota" style="margin-top:6px">
+      Kunci hanya disimpan dalam memori halaman ini dan dihantar bersama setiap permintaan semakan. Ia tidak disimpan dalam projek, sheet atau log.
+      Ia hilang apabila halaman ditutup atau anda tekan "Lupakan kunci".
     </div>
-</div>
+    <div class="baris" style="margin-top:12px">
+      <button id="btnMula">Mulakan semakan</button>
+      <button class="sekunder" id="btnLupa">Lupakan kunci</button>
+    </div>
+  </section>
 
+  <!-- 3. KEMAJUAN -->
+  <section class="kad tersembunyi" id="kadKemajuan">
+    <h2>3. Kemajuan</h2>
+    <ul id="kemajuan" style="list-style:none;padding-left:0;margin:0"></ul>
+  </section>
+
+  <!-- 4. KEPUTUSAN -->
+  <section class="kad tersembunyi" id="kadKeputusan">
+    <h2>4. Keputusan semakan</h2>
+    <div id="bannerKeputusan"></div>
+    <div class="ringkasan" id="ringkasan"></div>
+
+    <details open><summary>Bacaan dokumen</summary><div id="jadualBacaan"></div></details>
+    <details open><summary id="tajukSilang">Semakan silang automatik</summary><div id="jadualSilang"></div></details>
+    <div id="senaraiItem"></div>
+
+    <h2 style="margin-top:18px">Ulasan dan pengesahan PD</h2>
+    <label for="ulasanPd">Ulasan keseluruhan PD</label>
+    <textarea id="ulasanPd" rows="5"></textarea>
+    <label for="cadangan" style="margin-top:10px">Cadangan penambahbaikan utama (satu baris setiap cadangan)</label>
+    <textarea id="cadangan" rows="5"></textarea>
+    <div id="mesejSimpan"></div>
+    <div class="baris" style="margin-top:12px">
+      <button class="sekunder" id="btnDraf">Simpan draf</button>
+      <button id="btnMuktamad">Sahkan & muktamadkan</button>
+      <span class="nota" id="notaMuktamad"></span>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ======================= KEADAAN ======================= */
+let KUNCI = '';             // kunci API dalam memori halaman sahaja
+let PILIHAN_AI = { openai: {}, gemini: {} };
+
+function tukarPenyedia(tukarModel) {
+  const p = $('penyedia').value;
+  if (tukarModel) $('model').value = PILIHAN_AI[p].model || '';
+  $('medanBaseUrl').classList.toggle('tersembunyi', p !== 'openai');
+  $('sertakanBpp').disabled = p !== 'gemini';
+  $('notaPenyedia').textContent = p === 'openai'
+    ? 'Model teks: PDF dan imej imbasan dibaca dahulu melalui OCR Google Drive (salinan sementara dipadam serta-merta), kemudian teksnya dihantar kepada penyedia. AI tidak nampak tandatangan, cop atau susun atur, jadi item itu mungkin ditanda Tidak Pasti untuk anda sahkan.'
+    : 'Gemini membaca PDF dan imej terus, termasuk susun atur dan tandatangan.';
+}
+
+let AWAL = null;
+const S = { fasa: 'perancangan', rekod: {}, dokumen: {}, fakta: {}, silang: [], kelengkapan: null, taburan: null, item: [], ulasanAI: {} };
+
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const $ = id => document.getElementById(id);
+const gs = (fn, arg) => new Promise((ok, tak) => google.script.run.withSuccessHandler(ok).withFailureHandler(e => tak(e && e.message ? e : new Error(String(e))))[fn](arg));
+const lencana = t => '<span class="lencana ' + esc(t) + '">' + esc(t === 'TIDAK_PASTI' ? 'TIDAK PASTI' : t) + '</span>';
+const pautanSelamat = u => /^https:\/\/(docs|drive)\.google\.com\//.test(String(u || '')) ? u : '';
+
+/* ======================= MULA ======================= */
+gs('muatAwal').then(a => {
+  AWAL = a;
+  $('pengguna').textContent = a.pengguna || '';
+  PILIHAN_AI = { openai: { baseUrl: a.baseUrl, model: a.modelOpenai }, gemini: { model: a.modelGemini || a.model } };
+  $('penyedia').value = a.penyedia === 'gemini' ? 'gemini' : 'openai';
+  $('baseUrl').value = a.baseUrl || '';
+  $('model').value = PILIHAN_AI[$('penyedia').value].model || '';
+  tukarPenyedia(false);
+  if (a.ralatSumber) $('ralatAwal').innerHTML = '<div class="amaran">' + esc(a.ralatSumber) + '</div>';
+  isiRekod(); binaMedan();
+}).catch(e => { $('ralatAwal').innerHTML = '<div class="bahaya">Gagal memuatkan aplikasi: ' + esc(e.message) + '</div>'; });
+
+document.querySelectorAll('input[name=fasa]').forEach(r => r.addEventListener('change', () => {
+  S.fasa = document.querySelector('input[name=fasa]:checked').value;
+  isiRekod(); binaMedan();
+  $('medanModerasi').classList.toggle('tersembunyi', S.fasa !== 'moderasi');
+}));
+
+function isiRekod() {
+  const sel = $('rekod');
+  sel.innerHTML = '<option value="">— Isi secara manual —</option>';
+  const senarai = (AWAL && AWAL[S.fasa]) || [];
+  senarai.forEach((r, i) => {
+    const o = document.createElement('option');
+    o.value = i;
+    o.textContent = [r.kodKursus, r.namaKursus, r.namaPensyarah, r.status ? '(' + r.status + ')' : '', 'baris ' + r.baris].filter(Boolean).join(' · ');
+    sel.appendChild(o);
+  });
+}
+
+function binaMedan() {
+  const dok = AWAL ? AWAL.dokumenFasa[S.fasa] : [];
+  $('medanDokumen').innerHTML = dok.map(d =>
+    '<div><label for="url_' + d.kunci + '">' + esc(d.label) + (d.wajib ? ' *' : ' (jika ada)') + '</label>' +
+    '<input type="text" id="url_' + d.kunci + '" placeholder="https://drive.google.com/…"></div>').join('');
+}
+
+$('rekod').addEventListener('change', () => {
+  const v = $('rekod').value;
+  const r = v === '' ? null : AWAL[S.fasa][+v];
+  ['kodKursus', 'namaKursus', 'namaPensyarah'].forEach(k => $(k).value = r ? (r[k] || '') : '');
+  AWAL.dokumenFasa[S.fasa].forEach(d => { $('url_' + d.kunci).value = r ? (r[d.kunci] || '') : ''; });
+  if (S.fasa === 'moderasi') { $('tarikhTaklimat').value = r ? r.tarikhTaklimat || '' : ''; $('tarikhAkhir').value = r ? r.tarikhAkhir || '' : ''; }
+});
+
+$('btnLupa').addEventListener('click', () => { KUNCI = ''; $('kunci').value = ''; kemajuan('Kunci API telah dilupakan daripada halaman ini.', 'siap'); });
+
+/* ======================= KEMAJUAN ======================= */
+function kemajuan(teks, kelas) {
+  $('kadKemajuan').classList.remove('tersembunyi');
+  const li = document.createElement('li');
+  li.className = kelas || 'jalan'; li.textContent = teks;
+  $('kemajuan').appendChild(li);
+  return { siap: t => { li.className = 'siap'; if (t) li.textContent = t; }, gagal: t => { li.className = 'gagal'; if (t) li.textContent = t; } };
+}
+
+async function hadSerentak(tugas, had) {
+  const hasil = new Array(tugas.length); let i = 0;
+  async function pekerja() { while (i < tugas.length) { const n = i++; hasil[n] = await tugas[n](); } }
+  await Promise.all(Array.from({ length: Math.min(had, tugas.length) }, pekerja));
+  return hasil;
+}
+
+/* ======================= SEMAKAN ======================= */
+$('btnMula').addEventListener('click', mula);
+let penyediaKini = null;
+$('penyedia').addEventListener('focus', () => { penyediaKini = $('penyedia').value; });
+$('penyedia').addEventListener('change', () => {
+  if (penyediaKini) PILIHAN_AI[penyediaKini].model = $('model').value.trim();
+  penyediaKini = $('penyedia').value;
+  tukarPenyedia(true);
+});
+
+async function mula() {
+  KUNCI = $('kunci').value.trim();
+  if (KUNCI.length < 16) { alert('Sila masukkan kunci API.'); return; }
+  const model = $('model').value.trim();
+  const penyedia = $('penyedia').value;
+  const baseUrl = $('baseUrl').value.trim();
+  if (penyedia === 'openai' && !/^https:\/\//.test(baseUrl)) { alert('Sila isi Base URL yang bermula dengan https://'); return; }
+  const ai = { penyedia, baseUrl, model };
+  S.labelModel = penyedia === 'gemini' ? 'Gemini ' + model : model;
+  const v = $('rekod').value;
+  const sumber = v === '' ? {} : AWAL[S.fasa][+v];
+  S.rekod = Object.assign({}, sumber, { kodKursus: $('kodKursus').value.trim(), namaKursus: $('namaKursus').value.trim(),
+    namaPensyarah: $('namaPensyarah').value.trim(), program: $('program').value.trim(),
+    tarikhTaklimat: $('tarikhTaklimat').value.trim(), tarikhAkhir: $('tarikhAkhir').value.trim() });
+  S.dokumen = {}; S.fakta = {}; S.item = []; S.silang = []; S.ulasanAI = {};
+  const dok = AWAL.dokumenFasa[S.fasa];
+  dok.forEach(d => { S.dokumen[d.kunci] = { url: $('url_' + d.kunci).value.trim(), label: d.label }; });
+  if (!dok.some(d => S.dokumen[d.kunci].url)) { alert('Sila isi sekurang-kurangnya satu pautan dokumen.'); return; }
+
+  $('kemajuan').innerHTML = ''; $('kadKeputusan').classList.add('tersembunyi');
+  $('btnMula').disabled = true;
+  try {
+    // Langkah 1: ekstrak
+    const tugasEkstrak = dok.filter(d => S.dokumen[d.kunci].url).map(d => async () => {
+      const k = kemajuan('Membaca ' + d.label + '…');
+      try {
+        const r = await gs('ekstrakDokumen', Object.assign({ kunci: d.kunci, url: S.dokumen[d.kunci].url, apiKey: KUNCI, rekod: S.rekod }, ai));
+        Object.assign(S.dokumen[d.kunci], r);
+        if (r.ok) { S.fakta[d.kunci] = r.fakta; k.siap(d.label + ' dibaca (' + r.sumber + ').'); }
+        else k.gagal(d.label + ': ' + r.ralat);
+      } catch (e) { S.dokumen[d.kunci].ok = false; S.dokumen[d.kunci].ralat = e.message; k.gagal(d.label + ': ' + e.message); }
+    });
+    await hadSerentak(tugasEkstrak, 3);
+
+    // Langkah 2: semakan silang
+    const k2 = kemajuan('Menjalankan semakan silang automatik…');
+    const ringkasDok = {};
+    Object.keys(S.dokumen).forEach(x => { const d = S.dokumen[x]; ringkasDok[x] = { url: d.url, ok: !!d.ok, ralat: d.ralat || '', meta: d.meta || [], teksFail: d.teksFail || null }; });
+    const s = await gs('jalankanSemakSilang', { fasa: S.fasa, rekod: S.rekod, dokumen: ringkasDok, fakta: S.fakta });
+    S.silang = s.dapatan; S.kelengkapan = s.kelengkapan; S.taburan = s.taburan || null;
+    k2.siap('Semakan silang: ' + S.silang.filter(d => d.tahap === 'KRITIKAL').length + ' kritikal, ' + S.silang.filter(d => d.tahap === 'MINOR').length + ' minor.');
+
+    // Langkah 3: senarai semak AI
+    const kumpulan = S.fasa === 'moderasi' ? ['MODERASI'] : ['JST', 'TUGASAN', 'RUBRIK'];
+    const tugasSenarai = kumpulan.map(id => async () => {
+      const k = kemajuan('Menyemak senarai semak ' + id + '…');
+      try {
+        const r = await gs('semakSenarai', { fasa: S.fasa, kumpulanId: id, dokumen: ringkasDok, fakta: S.fakta, silang: S.silang,
+          rekod: S.rekod, apiKey: KUNCI, penyedia, baseUrl, model, sertakanBpp: penyedia === 'gemini' && $('sertakanBpp').checked });
+        S.item = S.item.concat(r.item); S.ulasanAI[id] = r.ulasan;
+        if (r.ok) k.siap('Senarai semak ' + id + ' selesai (' + r.item.length + ' item).');
+        else k.gagal('Senarai semak ' + id + ' gagal: ' + r.ralat + ' — item ditanda Tidak Pasti untuk diisi manual.');
+      } catch (e) { k.gagal('Senarai semak ' + id + ': ' + e.message); }
+    });
+    await hadSerentak(tugasSenarai, 2);
+    const susunan = ['JST_FORMAT', 'JST_KANDUNGAN', 'TUGASAN_FORMAT', 'TUGASAN_KANDUNGAN', 'RUBRIK_FORMAT', 'RUBRIK_KANDUNGAN', 'MODERASI'];
+    S.item.sort((a, b) => susunan.indexOf(a.senarai) - susunan.indexOf(b.senarai) || a.bil - b.bil);
+    papar();
+  } catch (e) {
+    kemajuan('Ralat: ' + e.message, 'gagal');
+  } finally {
+    $('btnMula').disabled = false;
+  }
+}
+
+/* ======================= PAPARAN ======================= */
+function statusItem(it) { return it.statusPd || it.status; }
+function tahapItem(it) { return it.tahapPd || it.tahap; }
+
+function kiraRumusanKlien() {
+  const dok = {}; let belumPasti = 0, kritikal = 0, minor = 0;
+  S.item.forEach(it => {
+    const d = dok[it.dokumen] = dok[it.dokumen] || { patuh: 0, tidakPatuh: 0, tb: 0, tidakPasti: 0, kritikal: 0, minor: 0 };
+    const s = statusItem(it), t = tahapItem(it);
+    if (s === 'YA') d.patuh++; else if (s === 'TB') d.tb++;
+    else if (s === 'TIDAK') { d.tidakPatuh++; if (t === 'KRITIKAL') { d.kritikal++; kritikal++; } else { d.minor++; minor++; } }
+    else { d.tidakPasti++; belumPasti++; }
+  });
+  const silangKritikal = S.silang.some(d => d.tahap === 'KRITIKAL' && d.dokumen === 'Silang');
+  let kes = (kritikal || silangKritikal) ? 'Ditangguhkan' : 'Lulus';
+  if (S.kelengkapan && !S.kelengkapan.lengkap) kes = 'Tidak Lengkap';
+  Object.values(dok).forEach(d => d.keputusan = d.kritikal ? 'Perlu Semak Semula' : d.minor ? 'Lulus (minor)' : 'Lulus');
+  return { dok, kes, belumPasti, bolehMuktamad: !(S.kelengkapan && !S.kelengkapan.lengkap) && belumPasti === 0 };
+}
+
+function papar() {
+  $('kadKeputusan').classList.remove('tersembunyi');
+  // Bacaan dokumen
+  $('jadualBacaan').innerHTML = '<table><tr><th>Dokumen</th><th>Fail</th><th>Dibaca oleh</th><th>Status</th></tr>' +
+    Object.keys(S.dokumen).map(k => {
+      const d = S.dokumen[k];
+      const fail = (d.meta || []).map(m => pautanSelamat(m.url) ? '<a href="' + esc(m.url) + '" target="_blank">' + esc(m.nama) + '</a>' : esc(m.nama)).join('<br>');
+      const st = !d.url ? '<span class="nota">Tidak dikemukakan</span>' : d.ok ? lencana('PATUH').replace('PATUH</', 'Dibaca</') :
+        '<span class="lencana KRITIKAL">Tidak dibaca</span> <span class="kecil">' + esc(d.ralat || '') + '</span>';
+      const nota = (d.nota || []).concat(d.bacaan && d.bacaan.bahagianTidakJelas || []).map(esc).join('; ');
+      return '<tr><td>' + esc(d.label) + '</td><td>' + (fail || '-') + '</td><td>' + esc(d.sumber || '-') + '</td><td>' + st + (nota ? '<div class="nota">' + nota + '</div>' : '') + '</td></tr>';
+    }).join('') + '</table>';
+
+  // Semakan silang
+  const silang = S.silang;
+  $('tajukSilang').textContent = 'Semakan silang automatik (' + silang.length + ' dapatan)';
+  let html = '';
+  if (S.taburan && S.taburan.bil) {
+    html += '<div class="ok">Taburan gred: ' + Object.entries(S.taburan.kiraan).map(([g, n]) => esc(g) + ' = ' + n).join(', ') +
+      ' · ' + S.taburan.bil + ' pelajar · purata ' + esc(S.taburan.purata) + ' · gagal ' + S.taburan.gagal + '</div>';
+  }
+  html += silang.length ? '<table><tr><th>Tahap</th><th>Dokumen</th><th>Perkara</th><th>Penemuan</th><th>Cadangan</th></tr>' +
+    silang.map(d => '<tr><td>' + lencana(d.tahap) + '</td><td>' + esc(d.dokumen) + '</td><td>' + esc(d.perkara) + '</td><td>' + esc(d.penemuan) +
+      (d.bukti ? '<div class="bukti">' + esc(d.bukti) + '</div>' : '') + '</td><td>' + esc(d.cadangan) + '</td></tr>').join('') + '</table>'
+    : '<div class="ok">Tiada percanggahan dikesan oleh semakan silang automatik.</div>';
+  $('jadualSilang').innerHTML = html;
+
+  // Senarai semak
+  const kumpSenarai = {};
+  S.item.forEach((it, i) => { (kumpSenarai[it.senarai] = kumpSenarai[it.senarai] || []).push(i); });
+  $('senaraiItem').innerHTML = Object.keys(kumpSenarai).map(sen => {
+    const idx = kumpSenarai[sen];
+    const tajuk = S.item[idx[0]].tajukSenarai;
+    return '<details open><summary>' + esc(tajuk) + '</summary><table class="sel-item"><tr><th style="width:34px">#</th><th style="width:26%">Item</th>' +
+      '<th style="width:110px">Status</th><th style="width:110px">Tahap</th><th>Penemuan & bukti</th><th style="width:22%">Cadangan / catatan PD</th></tr>' +
+      idx.map(i => barisItem(S.item[i], i)).join('') + '</table></details>';
+  }).join('') + Object.keys(S.ulasanAI).filter(k => S.ulasanAI[k]).map(k =>
+    '<div class="nota"><b>Ulasan AI ' + esc(k) + ':</b> ' + esc(S.ulasanAI[k]) + '</div>').join('');
+
+  // Prapengisian ulasan & cadangan
+  if (!$('ulasanPd').value) $('ulasanPd').value = Object.values(S.ulasanAI).filter(Boolean).join('\n\n');
+  if (!$('cadangan').value) {
+    const c = S.silang.filter(d => d.tahap === 'KRITIKAL').map(d => d.cadangan).filter(Boolean);
+    $('cadangan').value = [...new Set(c)].slice(0, 6).join('\n');
+  }
+  kemasRumusan();
+}
+
+function pilihan(nilai, senarai) {
+  return senarai.map(([v, t]) => '<option value="' + v + '"' + (v === nilai ? ' selected' : '') + '>' + t + '</option>').join('');
+}
+
+function barisItem(it, i) {
+  const s = statusItem(it), t = tahapItem(it);
+  const ubah = it.statusPd || it.tahapPd ? ' class="ubah"' : '';
+  return '<tr' + ubah + ' id="item_' + i + '"><td>' + it.bil + '</td><td>' + esc(it.teks) +
+    (it.silang && it.silang.length ? '<div class="nota">Semakan silang: ' + esc(it.silang.join(', ')) + '</div>' : '') + '</td>' +
+    '<td><select data-i="' + i + '" data-k="statusPd">' + pilihan(s, [['YA', 'Ya'], ['TIDAK', 'Tidak'], ['TB', 'TB'], ['TIDAK_PASTI', 'Tidak pasti']]) + '</select>' +
+    (it.statusAsalAI ? '<div class="nota">AI: ' + esc(it.statusAsalAI) + '</div>' : '') + '</td>' +
+    '<td><select data-i="' + i + '" data-k="tahapPd">' + pilihan(t, [['PATUH', 'Patuh'], ['MINOR', 'Minor'], ['KRITIKAL', 'Kritikal']]) + '</select></td>' +
+    '<td>' + esc(it.penemuan) + (it.bukti ? '<div class="bukti">“' + esc(it.bukti) + '”' + (it.lokasi ? ' — ' + esc(it.lokasi) : '') + '</div>' : '') +
+    (it.amaran && it.amaran.length ? '<div class="nota">⚠ ' + esc(it.amaran.join(' ')) + '</div>' : '') +
+    (it.rujukanBpp ? '<div class="nota">Rujukan: ' + esc(it.rujukanBpp) + '</div>' : '') + '</td>' +
+    '<td><textarea data-i="' + i + '" data-k="cadangan" rows="2">' + esc(it.cadangan) + '</textarea>' +
+    '<textarea data-i="' + i + '" data-k="catatanPd" rows="1" placeholder="Catatan PD">' + esc(it.catatanPd || '') + '</textarea></td></tr>';
+}
+
+$('senaraiItem').addEventListener('change', e => {
+  const el = e.target; if (!el.dataset || el.dataset.i === undefined) return;
+  const it = S.item[+el.dataset.i];
+  const k = el.dataset.k;
+  if (k === 'statusPd' || k === 'tahapPd') {
+    if (el.value !== it[k === 'statusPd' ? 'status' : 'tahap']) it[k] = el.value; else delete it[k];
+    if (k === 'statusPd' && (el.value === 'YA' || el.value === 'TB')) { it.tahapPd = 'PATUH'; }
+    if (k === 'statusPd' && el.value === 'TIDAK' && tahapItem(it) === 'PATUH') { it.tahapPd = 'MINOR'; }
+    const tr = $('item_' + el.dataset.i);
+    tr.outerHTML = barisItem(it, +el.dataset.i);
+  } else {
+    it[k] = el.value;
+  }
+  kemasRumusan();
+});
+
+function kemasRumusan() {
+  const r = kiraRumusanKlien();
+  const kelas = r.kes === 'Lulus' ? 'ok' : r.kes === 'Tidak Lengkap' ? 'bahaya' : 'amaran';
+  let b = '<div class="' + kelas + '"><b>Keputusan keseluruhan: ' + esc(r.kes) + '</b>';
+  if (S.kelengkapan && !S.kelengkapan.lengkap) b += '<br>' + S.kelengkapan.masalah.map(esc).join('<br>') + '<br>Semakan tidak boleh dimuktamadkan sehingga dokumen lengkap dan boleh dibaca.';
+  if (r.belumPasti) b += '<br>' + r.belumPasti + ' item masih "Tidak pasti" — tetapkan status sebelum memuktamadkan.';
+  $('bannerKeputusan').innerHTML = b + '</div>';
+  $('ringkasan').innerHTML = Object.keys(r.dok).map(k => {
+    const d = r.dok[k];
+    return '<div class="kotak"><b>' + esc(k) + '</b><div class="besar">' + esc(d.keputusan) + '</div><div class="kecil">Patuh ' + d.patuh +
+      ' · Tidak patuh ' + d.tidakPatuh + ' (' + d.kritikal + ' kritikal) · TB ' + d.tb + ' · Tidak pasti ' + d.tidakPasti + '</div></div>';
+  }).join('');
+  $('btnMuktamad').disabled = !r.bolehMuktamad;
+  $('notaMuktamad').textContent = r.bolehMuktamad ? '' : 'Muktamad hanya selepas dokumen lengkap dan tiada item "Tidak pasti".';
+}
+
+/* ======================= SIMPAN ======================= */
+$('btnDraf').addEventListener('click', () => simpan('Draf'));
+$('btnMuktamad').addEventListener('click', () => {
+  if (confirm('Muktamadkan semakan ini? Laporan akan dijana dan direkodkan dalam sheet keputusan.')) simpan('Muktamad');
+});
+
+async function simpan(status) {
+  $('btnDraf').disabled = true; $('btnMuktamad').disabled = true;
+  $('mesejSimpan').innerHTML = '<div class="nota">Menyimpan dan menjana laporan…</div>';
+  try {
+    const r = await gs('simpanKeputusan', { fasa: S.fasa, rekod: S.rekod, item: S.item, silang: S.silang, kelengkapan: S.kelengkapan,
+      taburan: S.taburan, ulasanPd: $('ulasanPd').value, cadangan: $('cadangan').value.split('\n'), status, model: S.labelModel || $('model').value.trim() });
+    $('mesejSimpan').innerHTML = '<div class="ok">' + esc(status) + ' disimpan (' + esc(r.idSemakan) + ', ' + esc(r.keputusan) + '). ' +
+      (pautanSelamat(r.urlLaporan) ? '<a href="' + esc(r.urlLaporan) + '" target="_blank">Buka laporan</a> · ' : '') +
+      (pautanSelamat(r.urlSheet) ? '<a href="' + esc(r.urlSheet) + '" target="_blank">Buka sheet keputusan</a>' : '') + '</div>';
+  } catch (e) {
+    $('mesejSimpan').innerHTML = '<div class="bahaya">Gagal menyimpan: ' + esc(e.message) + '</div>';
+  } finally {
+    $('btnDraf').disabled = false; kemasRumusan();
+  }
+}
+</script>
 </body>
 </html>
